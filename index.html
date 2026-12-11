@@ -235,7 +235,6 @@
             <!-- EXPLORAR / FAVORITOS -->
             <div id="user-tab-explore" class="fade-in">
                 <div id="explore-filters-bar" class="bg-brand-surface border border-brand-border rounded-2xl p-4 mb-6 space-y-3">
-                    <!-- Linha 1: Busca por nome + Verificados -->
                     <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
                         <div class="relative flex-1">
                             <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -248,7 +247,6 @@
                         </label>
                     </div>
 
-                    <!-- Linha 2: Cidade de referência (IBGE) + Slider de distância (1 a 300 km) -->
                     <div class="pt-3 border-t border-brand-border/70 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
                         <div class="md:col-span-2">
                             <select id="filter-uf" onchange="handleFilterUfChange()"
@@ -327,7 +325,7 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: EDITAR MEU PERFIL + UPLOAD FOTO ==================== -->
+    <!-- ==================== MODAL: EDITAR MEU PERFIL + GALERIA (ATÉ 10 FOTOS) ==================== -->
     <div id="edit-profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
         <div class="bg-brand-surface border border-brand-border rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl fade-in p-6 relative">
             <button onclick="closeEditProfileModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-brand-card hover:bg-brand-orange text-white flex items-center justify-center transition-colors">
@@ -342,10 +340,23 @@
                         <input type="file" id="edit-avatar-file" accept="image/*" class="hidden" onchange="uploadAvatar(event)">
                         <button type="button" id="btn-upload-avatar" onclick="document.getElementById('edit-avatar-file').click()"
                             class="px-3.5 py-2 rounded-xl bg-brand-card hover:bg-zinc-800 border border-brand-border text-xs font-semibold text-white flex items-center gap-2">
-                            <i data-lucide="upload" class="w-3.5 h-3.5 text-brand-orange"></i> Trocar Foto
+                            <i data-lucide="upload" class="w-3.5 h-3.5 text-brand-orange"></i> Trocar Foto Principal
                         </button>
-                        <p class="text-[11px] text-zinc-500 mt-1">JPG ou PNG armazenado em R2</p>
+                        <p class="text-[11px] text-zinc-500 mt-1">Otimizada automaticamente (WebP)</p>
                     </div>
+                </div>
+
+                <!-- GALERIA DE ATÉ 10 FOTOS -->
+                <div class="p-3.5 rounded-xl bg-brand-black border border-brand-border space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-zinc-200">Minhas Fotos (<span id="gallery-count">0</span>/10)</span>
+                        <input type="file" id="gallery-photo-file" accept="image/*" class="hidden" onchange="uploadGalleryPhoto(event)">
+                        <button type="button" id="btn-add-gallery" onclick="document.getElementById('gallery-photo-file').click()"
+                            class="px-2.5 py-1 rounded-lg bg-brand-orange/15 hover:bg-brand-orange/25 border border-brand-orange/40 text-brand-orange text-xs font-semibold flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Adicionar
+                        </button>
+                    </div>
+                    <div id="edit-gallery-grid" class="grid grid-cols-5 gap-2"></div>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2.5">
@@ -359,7 +370,6 @@
                     </div>
                 </div>
 
-                <!-- UF + CIDADE (IBGE) -->
                 <div class="grid grid-cols-3 gap-2.5">
                     <div>
                         <label class="block text-xs text-zinc-400 mb-1">Estado</label>
@@ -470,11 +480,12 @@
         </main>
     </section>
 
-    <!-- ==================== LÓGICA SUPABASE + R2 + IBGE + DISTÂNCIA ==================== -->
+    <!-- ==================== LÓGICA SUPABASE + R2 + WEBP + IBGE ==================== -->
     <script>
         const SUPABASE_URL = 'https://pwwtdggejbgfzlkfqlpk.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_mtDMDXwpma5CUAZ4bDebKg_jo_7MSq9';
         const UPLOAD_WORKER_URL = 'https://deplay-upload.cristiano14053.workers.dev';
+        const MAX_GALLERY_PHOTOS = 10;
 
         const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -490,8 +501,65 @@
             realtimeChannel: null,
             ibgeStates: [],
             ibgeCitiesCache: {},
-            filterCoords: null // { lat, lng } da cidade escolhida no filtro
+            filterCoords: null
         };
+
+        // ==================== COMPRESSÃO DE IMAGEM (WEBP) + R2 ====================
+        function compressImageToWebP(file, maxSize = 1080, quality = 0.8) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const objUrl = URL.createObjectURL(file);
+                img.onload = () => {
+                    URL.revokeObjectURL(objUrl);
+                    let { width, height } = img;
+                    if (width > maxSize || height > maxSize) {
+                        if (width > height) {
+                            height = Math.round((height * maxSize) / width);
+                            width = maxSize;
+                        } else {
+                            width = Math.round((width * maxSize) / height);
+                            height = maxSize;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    canvas.toBlob(blob => {
+                        if (!blob) return reject(new Error('Erro ao comprimir imagem.'));
+                        resolve(new File([blob], 'photo.webp', { type: 'image/webp' }));
+                    }, 'image/webp', quality);
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(objUrl);
+                    reject(new Error('Arquivo de imagem inválido.'));
+                };
+                img.src = objUrl;
+            });
+        }
+
+        async function uploadFileToR2(file, customName = null) {
+            const compressed = await compressImageToWebP(file);
+            const formData = new FormData();
+            formData.append('file', compressed);
+            if (customName) formData.append('customName', customName);
+
+            const res = await fetch(UPLOAD_WORKER_URL, { method: 'POST', body: formData });
+            const json = await res.json();
+            if (!res.ok) throw new Error(json.error || 'Falha no upload da imagem.');
+            return json.url;
+        }
+
+        async function deleteFileFromR2(url) {
+            try {
+                await fetch(UPLOAD_WORKER_URL, {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+            } catch {}
+        }
 
         // ==================== IBGE + GEOCODING + DISTÂNCIA ====================
         async function loadIbgeStates() {
@@ -672,17 +740,11 @@
             if (document.getElementById('reg-int-f').checked) interested_in.push('F');
             if (document.getElementById('reg-int-m').checked) interested_in.push('M');
 
-            if (interested_in.length === 0) {
-                showToast('Selecione pelo menos um interesse.', 'warning');
-                return;
-            }
+            if (interested_in.length === 0) { showToast('Selecione pelo menos um interesse.', 'warning'); return; }
 
             const uf = document.getElementById('reg-uf').value;
             const cityName = document.getElementById('reg-city').value;
-            if (!uf || !cityName) {
-                showToast('Selecione seu Estado e Cidade.', 'warning');
-                return;
-            }
+            if (!uf || !cityName) { showToast('Selecione seu Estado e Cidade.', 'warning'); return; }
 
             const btn = document.getElementById('btn-reg-submit');
             btn.disabled = true; btn.textContent = 'Criando conta...';
@@ -751,6 +813,7 @@
                 uf: meta.uf || null,
                 lat: meta.lat ?? null,
                 lng: meta.lng ?? null,
+                photos: [],
                 bio: '',
                 gender,
                 interested_in
@@ -860,9 +923,7 @@
 
             if (unreadIds.length === 0) return;
 
-            state.messages.forEach(m => {
-                if (unreadIds.includes(m.id)) m.is_read = true;
-            });
+            state.messages.forEach(m => { if (unreadIds.includes(m.id)) m.is_read = true; });
             updateUnreadBadges();
             renderChatList();
 
@@ -1055,6 +1116,19 @@
             const p = state.allProfiles.find(x => x.id === id);
             if (!p) return;
             const avatar = p.avatar_url || imgFallback(p.name);
+            const gallery = Array.isArray(p.photos) ? p.photos : [];
+
+            const galleryHtml = gallery.length ? `
+                <div>
+                    <h4 class="text-xs uppercase tracking-wider text-zinc-500 font-bold mb-2">Galeria (${gallery.length})</h4>
+                    <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                        ${gallery.map(url => `
+                            <a href="${url}" target="_blank" class="block aspect-square rounded-xl overflow-hidden bg-brand-card border border-brand-border hover:border-brand-orange">
+                                <img src="${url}" class="w-full h-full object-cover">
+                            </a>
+                        `).join('')}
+                    </div>
+                </div>` : '';
 
             document.getElementById('profile-modal-content').innerHTML = `
                 <div class="relative h-72 bg-brand-card">
@@ -1073,6 +1147,7 @@
                         <h4 class="text-xs uppercase tracking-wider text-zinc-500 font-bold mb-1.5">Sobre</h4>
                         <p class="text-sm text-zinc-300 leading-relaxed">${escapeHtml(p.bio || 'Este usuário ainda não adicionou uma biografia.')}</p>
                     </div>
+                    ${galleryHtml}
                     <button onclick="startChatWith('${p.id}')" class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand-orange/20">
                         <i data-lucide="message-circle" class="w-4 h-4"></i> Iniciar Conversa
                     </button>
@@ -1087,7 +1162,31 @@
             modal.classList.add('hidden'); modal.classList.remove('flex');
         }
 
-        // ==================== EDITAR MEU PERFIL + UPLOAD R2 ====================
+        // ==================== EDITAR MEU PERFIL + GALERIA (10 FOTOS) ====================
+        function renderEditGallery() {
+            const photos = Array.isArray(state.myProfile.photos) ? state.myProfile.photos : [];
+            document.getElementById('gallery-count').textContent = photos.length;
+            const addBtn = document.getElementById('btn-add-gallery');
+            addBtn.disabled = photos.length >= MAX_GALLERY_PHOTOS;
+            addBtn.classList.toggle('opacity-40', photos.length >= MAX_GALLERY_PHOTOS);
+
+            const grid = document.getElementById('edit-gallery-grid');
+            if (photos.length === 0) {
+                grid.innerHTML = `<p class="col-span-5 text-[11px] text-zinc-500 text-center py-2">Nenhuma foto na galeria ainda.</p>`;
+                return;
+            }
+            grid.innerHTML = photos.map((url, idx) => `
+                <div class="relative aspect-square rounded-lg overflow-hidden bg-brand-card border border-brand-border group">
+                    <img src="${url}" class="w-full h-full object-cover">
+                    <button type="button" onclick="removeGalleryPhoto(${idx})" title="Excluir foto"
+                        class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/80 hover:bg-red-600 text-white flex items-center justify-center">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
         async function openEditProfileModal() {
             const p = state.myProfile;
             document.getElementById('edit-avatar-preview').src = p.avatar_url || imgFallback(p.name);
@@ -1099,6 +1198,8 @@
             const ints = Array.isArray(p.interested_in) ? p.interested_in : [];
             document.getElementById('edit-int-f').checked = ints.includes('F');
             document.getElementById('edit-int-m').checked = ints.includes('M');
+
+            renderEditGallery();
 
             await loadIbgeStates();
             document.getElementById('edit-uf').value = p.uf || '';
@@ -1114,35 +1215,67 @@
             modal.classList.add('hidden'); modal.classList.remove('flex');
         }
 
-        async function uploadFileToR2(file) {
-            const formData = new FormData();
-            formData.append('file', file);
-            const res = await fetch(UPLOAD_WORKER_URL, { method: 'POST', body: formData });
-            if (!res.ok) throw new Error('Falha no upload da imagem.');
-            const json = await res.json();
-            return json.url;
-        }
-
         async function uploadAvatar(event) {
             const file = event.target.files[0];
             if (!file) return;
             const btn = document.getElementById('btn-upload-avatar');
-            btn.disabled = true; btn.textContent = 'Enviando...';
+            btn.disabled = true; btn.textContent = 'Otimizando...';
             try {
-                const url = await uploadFileToR2(file);
-                const { error } = await db.from('profiles').update({ avatar_url: url }).eq('id', state.myProfile.id);
+                const baseUrl = await uploadFileToR2(file, `avatar_${state.myProfile.id}.webp`);
+                const freshUrl = `${baseUrl}?t=${Date.now()}`;
+                const { error } = await db.from('profiles').update({ avatar_url: freshUrl }).eq('id', state.myProfile.id);
                 if (error) throw error;
-                state.myProfile.avatar_url = url;
-                document.getElementById('edit-avatar-preview').src = url;
+                state.myProfile.avatar_url = freshUrl;
+                document.getElementById('edit-avatar-preview').src = freshUrl;
                 updateNavbarUser();
-                showToast('Foto atualizada!', 'success');
+                showToast('Foto principal atualizada!', 'success');
             } catch (err) {
                 showToast(err.message, 'danger');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="upload" class="w-3.5 h-3.5 text-brand-orange"></i> Trocar Foto`;
+                btn.innerHTML = `<i data-lucide="upload" class="w-3.5 h-3.5 text-brand-orange"></i> Trocar Foto Principal`;
+                event.target.value = '';
                 lucide.createIcons();
             }
+        }
+
+        async function uploadGalleryPhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const currentPhotos = Array.isArray(state.myProfile.photos) ? [...state.myProfile.photos] : [];
+            if (currentPhotos.length >= MAX_GALLERY_PHOTOS) {
+                showToast(`Limite máximo de ${MAX_GALLERY_PHOTOS} fotos atingido.`, 'warning');
+                return;
+            }
+            const btn = document.getElementById('btn-add-gallery');
+            btn.disabled = true; btn.textContent = 'Enviando...';
+            try {
+                const url = await uploadFileToR2(file);
+                const updated = [...currentPhotos, url];
+                const { error } = await db.from('profiles').update({ photos: updated }).eq('id', state.myProfile.id);
+                if (error) throw error;
+                state.myProfile.photos = updated;
+                renderEditGallery();
+                showToast('Foto adicionada à galeria!', 'success');
+            } catch (err) {
+                showToast(err.message, 'danger');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="plus" class="w-3.5 h-3.5"></i> Adicionar`;
+                event.target.value = '';
+                lucide.createIcons();
+            }
+        }
+
+        async function removeGalleryPhoto(index) {
+            const currentPhotos = Array.isArray(state.myProfile.photos) ? [...state.myProfile.photos] : [];
+            const [removedUrl] = currentPhotos.splice(index, 1);
+            const { error } = await db.from('profiles').update({ photos: currentPhotos }).eq('id', state.myProfile.id);
+            if (error) { showToast(error.message, 'danger'); return; }
+            state.myProfile.photos = currentPhotos;
+            renderEditGallery();
+            if (removedUrl) deleteFileFromR2(removedUrl);
+            showToast('Foto removida.', 'info');
         }
 
         async function saveMyProfile(e) {
@@ -1151,17 +1284,11 @@
             if (document.getElementById('edit-int-f').checked) interested_in.push('F');
             if (document.getElementById('edit-int-m').checked) interested_in.push('M');
 
-            if (interested_in.length === 0) {
-                showToast('Selecione pelo menos um interesse.', 'warning');
-                return;
-            }
+            if (interested_in.length === 0) { showToast('Selecione pelo menos um interesse.', 'warning'); return; }
 
             const uf = document.getElementById('edit-uf').value;
             const cityName = document.getElementById('edit-city').value;
-            if (!uf || !cityName) {
-                showToast('Selecione Estado e Cidade.', 'warning');
-                return;
-            }
+            if (!uf || !cityName) { showToast('Selecione Estado e Cidade.', 'warning'); return; }
 
             const btn = document.getElementById('btn-save-profile');
             btn.disabled = true; btn.textContent = 'Salvando...';
@@ -1188,7 +1315,7 @@
             updateNavbarUser();
             closeEditProfileModal();
             renderProfiles();
-            showToast('Perfil e localização atualizados!', 'success');
+            showToast('Perfil atualizado!', 'success');
         }
 
         // ==================== CHAT RESPONSIVO + REALTIME ====================
@@ -1343,7 +1470,7 @@
             const file = event.target.files[0];
             if (!file || !state.activeChatUserId) return;
             try {
-                showToast('Enviando foto...', 'info');
+                showToast('Otimizando e enviando foto...', 'info');
                 const url = await uploadFileToR2(file);
                 const { error } = await db.from('messages').insert({
                     sender_id: state.myProfile.id,
