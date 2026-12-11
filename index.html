@@ -51,9 +51,12 @@
 
     <!-- ==================== TELA 1: LOGIN E CADASTRO ==================== -->
     <section id="view-auth" class="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden">
+        <!-- FUNDO ROTATIVO -->
+        <div id="auth-bg-layer" class="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 opacity-100 pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-black/60 to-black/85 backdrop-blur-[2px] pointer-events-none"></div>
         <div class="absolute top-[-10%] left-1/2 -translate-x-1/2 w-[500px] h-[300px] bg-brand-orange/15 blur-[120px] rounded-full pointer-events-none"></div>
 
-        <div class="w-full max-w-md bg-brand-surface border border-brand-border rounded-2xl p-6 sm:p-8 shadow-2xl relative z-10 fade-in">
+        <div class="w-full max-w-md bg-brand-surface/90 backdrop-blur-md border border-brand-border/80 rounded-2xl p-6 sm:p-8 shadow-2xl relative z-10 fade-in">
             <div class="flex flex-col items-center mb-7">
                 <div class="flex items-center gap-2.5 mb-2">
                     <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-orange to-orange-700 flex items-center justify-center shadow-lg shadow-brand-orange/20">
@@ -61,10 +64,12 @@
                     </div>
                     <span class="text-2xl font-extrabold tracking-tight text-white">DÊ <span class="text-brand-orange">PLAY</span></span>
                 </div>
-                <p class="text-sm text-zinc-400 text-center">Conexões autênticas, sem rótulos e com total discrição.</p>
+                <p id="auth-tagline" class="text-sm text-zinc-200 text-center min-h-[2.5rem] flex items-center justify-center transition-opacity duration-500">
+                    Sua vez de dar play na vida.
+                </p>
             </div>
 
-            <div class="grid grid-cols-2 bg-brand-black p-1 rounded-xl border border-brand-border mb-6">
+            <div class="grid grid-cols-2 bg-brand-black/80 p-1 rounded-xl border border-brand-border mb-6">
                 <button type="button" id="tab-btn-login" onclick="switchAuthTab('login')" class="py-2 text-sm font-semibold rounded-lg bg-brand-card text-white shadow transition-all">Entrar</button>
                 <button type="button" id="tab-btn-register" onclick="switchAuthTab('register')" class="py-2 text-sm font-medium rounded-lg text-zinc-400 hover:text-white transition-all">Criar Conta</button>
             </div>
@@ -72,19 +77,19 @@
             <!-- LOGIN -->
             <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">E-mail</label>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1.5">E-mail</label>
                     <div class="relative">
                         <i data-lucide="mail" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         <input type="email" id="login-email" required placeholder="seu@email.com.br"
-                            class="w-full bg-brand-black border border-brand-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
+                            class="w-full bg-brand-black/80 border border-brand-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Senha</label>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1.5">Senha</label>
                     <div class="relative">
                         <i data-lucide="lock" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         <input type="password" id="login-password" required placeholder="••••••••"
-                            class="w-full bg-brand-black border border-brand-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
+                            class="w-full bg-brand-black/80 border border-brand-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
                     </div>
                 </div>
                 <button type="submit" id="btn-login-submit" class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-semibold py-2.5 rounded-xl transition-all shadow-lg shadow-brand-orange/20 flex items-center justify-center gap-2 mt-2">
@@ -97,30 +102,30 @@
             <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3.5 hidden">
                 <div class="grid grid-cols-3 gap-2.5">
                     <div class="col-span-2">
-                        <label class="block text-xs font-medium text-zinc-400 mb-1">Nome de Exibição</label>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Nome de Exibição</label>
                         <input type="text" id="reg-name" required placeholder="Seu nome"
-                            class="w-full bg-brand-black border border-brand-border rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
+                            class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-zinc-400 mb-1">Idade</label>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Idade</label>
                         <input type="number" id="reg-age" required min="18" max="99" placeholder="25"
-                            class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
+                            class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
                     </div>
                 </div>
 
                 <!-- UF + CIDADE (IBGE) -->
                 <div class="grid grid-cols-3 gap-2.5">
                     <div>
-                        <label class="block text-xs font-medium text-zinc-400 mb-1">Estado</label>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Estado</label>
                         <select id="reg-uf" required onchange="loadCitiesForSelect('reg-uf', 'reg-city')"
-                            class="w-full bg-brand-black border border-brand-border rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
+                            class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
                             <option value="">UF</option>
                         </select>
                     </div>
                     <div class="col-span-2">
-                        <label class="block text-xs font-medium text-zinc-400 mb-1">Cidade</label>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Cidade</label>
                         <select id="reg-city" required disabled
-                            class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange disabled:opacity-50">
+                            class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange disabled:opacity-50">
                             <option value="">Selecione o estado</option>
                         </select>
                     </div>
@@ -128,15 +133,15 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-zinc-400 mb-1">Eu sou</label>
-                        <select id="reg-gender" onchange="syncDefaultInterest()" class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Eu sou</label>
+                        <select id="reg-gender" onchange="syncDefaultInterest()" class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
                             <option value="M">Homem</option>
                             <option value="F">Mulher</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-zinc-400 mb-1">Tenho interesse em</label>
-                        <div class="flex items-center gap-3 h-[38px] px-2.5 bg-brand-black border border-brand-border rounded-xl">
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Tenho interesse em</label>
+                        <div class="flex items-center gap-3 h-[38px] px-2.5 bg-brand-black/80 border border-brand-border rounded-xl">
                             <label class="flex items-center gap-1.5 text-xs text-zinc-200 cursor-pointer">
                                 <input type="checkbox" id="reg-int-f" checked class="accent-brand-orange rounded"> Mulheres
                             </label>
@@ -148,20 +153,20 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-zinc-400 mb-1">E-mail</label>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1">E-mail</label>
                     <input type="email" id="reg-email" required placeholder="seu@email.com.br"
-                        class="w-full bg-brand-black border border-brand-border rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
+                        class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-zinc-400 mb-1">Senha</label>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1">Senha</label>
                     <input type="password" id="reg-password" required minlength="6" placeholder="Mínimo 6 caracteres"
-                        class="w-full bg-brand-black border border-brand-border rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
+                        class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
                 </div>
 
                 <label class="flex items-start gap-2.5 cursor-pointer pt-1">
                     <input type="checkbox" id="reg-age-confirm" required class="mt-0.5 accent-brand-orange rounded w-4 h-4">
-                    <span class="text-xs text-zinc-400 leading-relaxed">
-                        Confirmo ter <strong class="text-zinc-200">18 anos ou mais</strong> e concordo com os Termos de Uso e LGPD do DÊ PLAY.
+                    <span class="text-xs text-zinc-300 leading-relaxed">
+                        Confirmo ter <strong class="text-white">18 anos ou mais</strong> e concordo com os Termos de Uso e LGPD do DÊ PLAY.
                     </span>
                 </label>
 
@@ -170,7 +175,7 @@
                 </button>
             </form>
         </div>
-        <p class="text-xs text-zinc-600 mt-6">© 2026 DÊ PLAY. Ambiente exclusivo para maiores de 18 anos.</p>
+        <p class="text-xs text-zinc-400 mt-6 relative z-10">© 2026 DÊ PLAY. Ambiente exclusivo para maiores de 18 anos.</p>
     </section>
 
     <!-- ==================== TELA 2: VISÃO DO USUÁRIO ==================== -->
@@ -480,12 +485,268 @@
         </main>
     </section>
 
-    <!-- ==================== LÓGICA SUPABASE + R2 + WEBP + IBGE ==================== -->
+    <!-- ==================== LÓGICA SUPABASE + R2 + WEBP + IBGE + 200 FRASES + FUNDOS ==================== -->
     <script>
         const SUPABASE_URL = 'https://pwwtdggejbgfzlkfqlpk.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_mtDMDXwpma5CUAZ4bDebKg_jo_7MSq9';
         const UPLOAD_WORKER_URL = 'https://deplay-upload.cristiano14053.workers.dev';
         const MAX_GALLERY_PHOTOS = 10;
+
+        // FUNDOS ROTATIVOS DA TELA INICIAL (subir como bg1.jpg, bg2.jpg, bg3.jpg, bg4.jpg)
+        const AUTH_BACKGROUNDS = ['bg1.jpg', 'bg2.jpg', 'bg3.jpg', 'bg4.jpg'];
+
+        // 200 FRASES RANDÔMICAS — FILOSOFIA DÊ PLAY
+        const PLAY_PHRASES = [
+            "Sua vez de dar play na vida.",
+            "Você merece dar play na alegria.",
+            "Dê play em conexões sem rótulos.",
+            "Dê play no que faz sentido para você.",
+            "Chegou a hora de dar play no seu estilo de vida.",
+            "Dê play em acordos claros e experiências reais.",
+            "Dê play na liberdade de escolher.",
+            "Dê play em momentos que realmente valem a pena.",
+            "Dê play na leveza, na discrição e no respeito.",
+            "Dê play na cumplicidade sem jogos.",
+            "Dê play em boas companhias.",
+            "Dê play na sua melhor versão.",
+            "Dê play em encontros que somam.",
+            "Dê play na transparência desde o primeiro olá.",
+            "Dê play em histórias que você escolhe viver.",
+            "Dê play no prazer de viver sem pressa.",
+            "Dê play na sintonia que eleva o seu dia.",
+            "Dê play em conversas inteligentes e genuínas.",
+            "Dê play no equilíbrio entre desejo e respeito.",
+            "Dê play na coragem de ser quem você é.",
+            "Dê play em conexões à altura das suas expectativas.",
+            "Dê play na amizade que transforma rotinas.",
+            "Dê play no conforto de saber exatamente o que quer.",
+            "Dê play em experiências inesquecíveis.",
+            "Dê play na elegância de relações bem resolvidas.",
+            "Dê play no tempo bem vivido.",
+            "Dê play em pessoas que valorizam a sua presença.",
+            "Dê play na reciprocidade verdadeira.",
+            "Dê play em jantares que viram memórias.",
+            "Dê play em viagens com a companhia certa.",
+            "Dê play na discrição como estilo de vida.",
+            "Dê play na espontaneidade com propósito.",
+            "Dê play em conexões maduras e diretas.",
+            "Dê play no respeito que torna tudo mais leve.",
+            "Dê play na liberdade sem julgamentos.",
+            "Dê play em novos horizontes.",
+            "Dê play no extraordinário do cotidiano.",
+            "Dê play em momentos feitos sob medida.",
+            "Dê play na afinidade que dispensa explicações.",
+            "Dê play na generosidade que nasce do bem-estar.",
+            "Dê play em encontros onde ambos ganham.",
+            "Dê play na clareza que aproxima pessoas.",
+            "Dê play em noites memoráveis.",
+            "Dê play no charme de quem sabe o que busca.",
+            "Dê play na leveza de um bom acordo.",
+            "Dê play em risadas sinceras.",
+            "Dê play na admiração mútua.",
+            "Dê play em conexões exclusivas de verdade.",
+            "Dê play no seu ritmo, nas suas regras.",
+            "Dê play na vida sem roteiros prontos.",
+            "É hora de dar play no que te faz bem.",
+            "Dê play na presença que faz diferença.",
+            "Dê play em vínculos leves e honestos.",
+            "Dê play na sofisticação da simplicidade.",
+            "Dê play em sonhos compartilhados.",
+            "Dê play na energia de quem sabe aproveitar a vida.",
+            "Dê play em bons brindes e grandes conversas.",
+            "Dê play na autenticidade que encanta.",
+            "Dê play no respeito ao seu tempo.",
+            "Dê play em encontros que inspiram.",
+            "Dê play na confiança que abre portas.",
+            "Dê play no luxo de ser autêntico.",
+            "Dê play em relações sem burocracia emocional.",
+            "Dê play na arte de viver bem acompanhado.",
+            "Dê play na sintonia que acontece sem esforço.",
+            "Dê play em novas descobertas.",
+            "Dê play na maturidade de dizer o que espera.",
+            "Dê play no bem-estar compartilhado.",
+            "Dê play em experiências que elevam o padrão.",
+            "Dê play na suavidade de estar onde você quer.",
+            "Dê play em companhias que iluminam o ambiente.",
+            "Dê play na elegância de cada detalhe.",
+            "Dê play no agora, sem esperar o momento perfeito.",
+            "Dê play na liberdade de viver sem rótulos.",
+            "Dê play em sorrisos que ficam na memória.",
+            "Dê play na química que respeita limites.",
+            "Dê play em conversas que fluem até tarde.",
+            "Dê play no seu bem-estar em primeiro lugar.",
+            "Dê play em encontros reais, longe do óbvio.",
+            "Dê play na beleza das escolhas conscientes.",
+            "Dê play em laços construídos com verdade.",
+            "Dê play no entusiasmo de conhecer alguém incrível.",
+            "Dê play na tranquilidade de estar em boa companhia.",
+            "Dê play em momentos que merecem ser celebrados.",
+            "Dê play na sintonia de objetivos e estilos.",
+            "Dê play na gentileza que nunca sai de moda.",
+            "Dê play em oportunidades que mudam a semana.",
+            "Dê play na plenitude de viver do seu jeito.",
+            "Dê play em conexões que respeitam sua privacidade.",
+            "Dê play no melhor capítulo da sua rotina.",
+            "Permita-se dar play em novas experiências.",
+            "Dê play na atitude de quem escolhe bem.",
+            "Dê play em conversas sem rodeios.",
+            "Dê play na harmonia entre o que você dá e recebe.",
+            "Dê play em tardes leves e noites marcantes.",
+            "Dê play na elegância de uma conexão sincera.",
+            "Dê play no prazer das boas escolhas.",
+            "Dê play em pessoas interessantes de verdade.",
+            "Dê play na parceria que faz tudo ficar mais fácil.",
+            "Dê play no brilho de viver intensamente.",
+            "Dê play em acordos que respeitam os dois lados.",
+            "Dê play na liberdade com classe.",
+            "Dê play em momentos que fogem da rotina.",
+            "Dê play na inteligência emocional.",
+            "Dê play em encontros com propósito e leveza.",
+            "Dê play na admiração que sustenta bons momentos.",
+            "Dê play no conforto da discrição.",
+            "Dê play em histórias dignas de serem vividas.",
+            "Dê play na coragem de buscar o melhor.",
+            "Dê play em conexões que fazem o tempo voar.",
+            "Dê play na reciprocidade sem tabus.",
+            "Dê play no prazer de uma companhia refinada.",
+            "Dê play em experiências feitas para adultos decididos.",
+            "Dê play na serenidade de relações transparentes.",
+            "Dê play em tudo que te faz sorrir mais.",
+            "Dê play na sintonia que transforma um encontro em memória.",
+            "Dê play no cuidado com quem caminha ao seu lado.",
+            "Dê play na leveza de não precisar fingir.",
+            "Dê play em novos começos cheios de estilo.",
+            "Dê play na exclusividade de bons momentos.",
+            "Sempre é tempo de dar play na felicidade.",
+            "Dê play na energia positiva de bons encontros.",
+            "Dê play em relações onde o respeito é regra.",
+            "Dê play no charme da objetividade.",
+            "Dê play em companhias que compartilham o seu ritmo.",
+            "Dê play na confiança mútua.",
+            "Dê play em vivências que ampliam o seu mundo.",
+            "Dê play no equilíbrio perfeito entre razão e prazer.",
+            "Dê play em pessoas que sabem o valor do tempo.",
+            "Dê play na espontaneidade elegante.",
+            "Dê play em conversas que valem cada minuto.",
+            "Dê play no privilégio de escolher com quem estar.",
+            "Dê play em momentos autênticos e discretos.",
+            "Dê play na liberdade de escrever suas próprias regras.",
+            "Dê play em experiências com alto astral.",
+            "Dê play na sofisticação de quem sabe viver.",
+            "Dê play em conexões que trazem paz e entusiasmo.",
+            "Dê play na cumplicidade de olhares e intenções.",
+            "Dê play no prazer de descobrir novas afinidades.",
+            "Dê play em encontros que renovam a energia.",
+            "Dê play na honestidade que torna tudo mais simples.",
+            "Dê play no estilo de vida que você construiu.",
+            "Dê play em grandes momentos a dois.",
+            "Dê play na leveza de ser exatamente quem você é.",
+            "Dê play em companhias que combinam com seus planos.",
+            "Dê play na elegância de saber chegar e saber ficar.",
+            "Dê play em memórias que começam hoje.",
+            "Dê play na vitalidade de viver novas histórias.",
+            "Dê play no respeito que gera liberdade.",
+            "Dê play em conexões sem pressa e sem ruído.",
+            "Dê play no melhor da vida compartilhada.",
+            "Dê play na transparência que constrói confiança.",
+            "Dê play em encontros leves, modernos e reais.",
+            "Dê play na atitude que atrai boas pessoas.",
+            "Dê play em experiências sob medida para você.",
+            "Dê play na sintonia que dispensa rótulos.",
+            "Dê play no prazer de estar presente por inteiro.",
+            "Dê play em vínculos saudáveis e bem definidos.",
+            "Dê play na ousadia elegante de viver melhor.",
+            "Dê play em momentos que aquecem a rotina.",
+            "Dê play na discrição que protege o que é seu.",
+            "Dê play em pessoas que celebram a vida.",
+            "Dê play na leveza de acordos claros.",
+            "Dê play no charme de quem tem personalidade.",
+            "Dê play em encontros que surpreendem pelo bom gosto.",
+            "Dê play na liberdade de viver o presente.",
+            "Dê play em conexões com alma e atitude.",
+            "Dê play no entusiasmo de cada novo convite.",
+            "Dê play na maturidade de relações bem resolvidas.",
+            "Dê play em momentos que elevam o seu humor.",
+            "Dê play na beleza das relações sem máscaras.",
+            "Dê play em companhias que agregam leveza.",
+            "Dê play na generosidade de compartilhar bons momentos.",
+            "Dê play no ritmo certo para o que você deseja.",
+            "Dê play em histórias leves com finais felizes.",
+            "Dê play na clareza que transforma encontros.",
+            "Dê play no prazer de viver com autenticidade.",
+            "Dê play em conexões que respeitam o seu espaço.",
+            "Dê play na sofisticação de escolher bem.",
+            "Dê play em risos fáceis e conversas profundas.",
+            "Dê play na liberdade que nasce do respeito.",
+            "Dê play em encontros com a sua cara.",
+            "Dê play na energia de quem faz acontecer.",
+            "Dê play em momentos únicos, sem complicação.",
+            "Dê play na sintonia que faz o dia valer a pena.",
+            "Dê play no valor de uma boa companhia.",
+            "Dê play em experiências que ficam na pele e na memória.",
+            "Dê play na elegância de viver sem pressões.",
+            "Dê play em conexões diretas, leves e verdadeiras.",
+            "Dê play no protagonismo da sua própria história.",
+            "Dê play em novos encontros, novas paisagens, novas ideias.",
+            "Dê play na harmonia de expectativas alinhadas.",
+            "Dê play no bem-estar de estar onde você pertence.",
+            "Dê play em momentos de pura qualidade.",
+            "Dê play na atitude serena de quem sabe o que merece.",
+            "Dê play em conexões que celebram a liberdade.",
+            "Dê play no prazer de viver o melhor de cada fase.",
+            "Dê play na leveza, na verdade e no bom gosto.",
+            "Dê play hoje no que você sempre quis viver.",
+            "O palco é seu — dê play agora."
+        ];
+
+        let taglineInterval = null;
+        let lastPhraseIdx = -1;
+        let bgInterval = null;
+        let lastBgIdx = -1;
+
+        function pickRandomIndex(length, lastIdx) {
+            let idx;
+            do { idx = Math.floor(Math.random() * length); } while (idx === lastIdx && length > 1);
+            return idx;
+        }
+
+        function initAuthVisuals() {
+            // Frases randômicas
+            const el = document.getElementById('auth-tagline');
+            if (el) {
+                lastPhraseIdx = pickRandomIndex(PLAY_PHRASES.length, lastPhraseIdx);
+                el.textContent = PLAY_PHRASES[lastPhraseIdx];
+
+                if (taglineInterval) clearInterval(taglineInterval);
+                taglineInterval = setInterval(() => {
+                    if (document.getElementById('view-auth').classList.contains('hidden')) return;
+                    el.style.opacity = '0';
+                    setTimeout(() => {
+                        lastPhraseIdx = pickRandomIndex(PLAY_PHRASES.length, lastPhraseIdx);
+                        el.textContent = PLAY_PHRASES[lastPhraseIdx];
+                        el.style.opacity = '1';
+                    }, 400);
+                }, 7000);
+            }
+
+            // Fundos randômicos
+            const bgEl = document.getElementById('auth-bg-layer');
+            if (bgEl && AUTH_BACKGROUNDS.length) {
+                lastBgIdx = pickRandomIndex(AUTH_BACKGROUNDS.length, lastBgIdx);
+                bgEl.style.backgroundImage = `url('${AUTH_BACKGROUNDS[lastBgIdx]}')`;
+
+                if (bgInterval) clearInterval(bgInterval);
+                bgInterval = setInterval(() => {
+                    if (document.getElementById('view-auth').classList.contains('hidden')) return;
+                    bgEl.style.opacity = '0';
+                    setTimeout(() => {
+                        lastBgIdx = pickRandomIndex(AUTH_BACKGROUNDS.length, lastBgIdx);
+                        bgEl.style.backgroundImage = `url('${AUTH_BACKGROUNDS[lastBgIdx]}')`;
+                        bgEl.style.opacity = '1';
+                    }, 900);
+                }, 9000);
+            }
+        }
 
         const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -870,6 +1131,7 @@
             document.getElementById('view-user').classList.add('hidden');
             document.getElementById('view-admin').classList.add('hidden');
             document.getElementById('view-auth').classList.remove('hidden');
+            initAuthVisuals();
             showToast('Você saiu da sua conta.', 'info');
         }
 
@@ -1521,6 +1783,7 @@
         // ==================== INICIALIZAÇÃO ====================
         window.onload = async function () {
             lucide.createIcons();
+            initAuthVisuals();
             await loadIbgeStates();
             const { data: { session } } = await db.auth.getSession();
             if (session) {
