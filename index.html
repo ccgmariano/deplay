@@ -50,133 +50,210 @@
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- ==================== TELA 1: LOGIN E CADASTRO ==================== -->
-    <section id="view-auth" class="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden">
+    <section id="view-auth" class="min-h-screen flex flex-col justify-between p-4 sm:p-8 relative overflow-hidden">
         <!-- FUNDO ROTATIVO -->
-        <div id="auth-bg-layer" class="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 opacity-100 pointer-events-none"></div>
-        <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-black/60 to-black/85 backdrop-blur-[2px] pointer-events-none"></div>
-        <div class="absolute top-[-10%] left-1/2 -translate-x-1/2 w-[500px] h-[300px] bg-brand-orange/15 blur-[120px] rounded-full pointer-events-none"></div>
+        <div id="auth-bg-layer" class="absolute inset-0 bg-cover bg-center lg:bg-[72%_center] transition-opacity duration-1000 opacity-100 pointer-events-none"></div>
+        <div class="hidden lg:block absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-black/75 pointer-events-none"></div>
+        <div class="lg:hidden absolute inset-0 bg-gradient-to-b from-black/70 via-black/25 to-black/85 pointer-events-none"></div>
+        <div class="hidden lg:block absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/55 pointer-events-none"></div>
 
-        <div class="w-full max-w-md bg-brand-surface/90 backdrop-blur-md border border-brand-border/80 rounded-2xl p-6 sm:p-8 shadow-2xl relative z-10 fade-in">
-            <div class="flex flex-col items-center mb-7">
-                <div class="flex items-center gap-2.5 mb-2">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-orange to-orange-700 flex items-center justify-center shadow-lg shadow-brand-orange/20">
-                        <i data-lucide="play" class="w-5 h-5 text-white fill-white ml-0.5"></i>
-                    </div>
-                    <span class="text-2xl font-extrabold tracking-tight text-white">DÊ <span class="text-brand-orange">PLAY</span></span>
+        <!-- TOPO MOBILE: APENAS LOGO -->
+        <div class="lg:hidden flex flex-col items-center pt-4 relative z-10 fade-in">
+            <div class="flex items-center gap-2.5 mb-1.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-orange to-orange-700 flex items-center justify-center shadow-lg shadow-brand-orange/20">
+                    <i data-lucide="play" class="w-5 h-5 text-white fill-white ml-0.5"></i>
                 </div>
-                <p id="auth-tagline" class="text-sm text-zinc-200 text-center min-h-[2.5rem] flex items-center justify-center transition-opacity duration-500">
-                    Sua vez de dar play na vida.
-                </p>
+                <span class="text-2xl font-extrabold tracking-tight text-white drop-shadow">DÊ <span class="text-brand-orange">PLAY</span></span>
             </div>
+            <p id="auth-tagline-mobile" class="text-xs text-zinc-200 text-center max-w-xs drop-shadow transition-opacity duration-500">
+                Sua vez de dar play na vida.
+            </p>
+        </div>
 
-            <div class="grid grid-cols-2 bg-brand-black/80 p-1 rounded-xl border border-brand-border mb-6">
-                <button type="button" id="tab-btn-login" onclick="switchAuthTab('login')" class="py-2 text-sm font-semibold rounded-lg bg-brand-card text-white shadow transition-all">Entrar</button>
-                <button type="button" id="tab-btn-register" onclick="switchAuthTab('register')" class="py-2 text-sm font-medium rounded-lg text-zinc-400 hover:text-white transition-all">Criar Conta</button>
-            </div>
-
-            <!-- LOGIN -->
-            <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-medium text-zinc-300 mb-1.5">E-mail</label>
-                    <div class="relative">
-                        <i data-lucide="mail" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="email" id="login-email" required placeholder="seu@email.com.br"
-                            class="w-full bg-brand-black/80 border border-brand-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
+        <!-- GRADE DESKTOP: CARD À ESQUERDA, FILOSOFIA À DIREITA -->
+        <div class="hidden lg:grid max-w-6xl w-full mx-auto grid-cols-12 gap-8 items-center relative z-10 my-auto py-4">
+            <!-- CARD LOGIN / CADASTRO (DESKTOP) -->
+            <div id="desktop-auth-card" class="col-span-5 w-full max-w-md bg-brand-surface/85 backdrop-blur-md border border-brand-border/80 rounded-2xl p-7 shadow-2xl fade-in">
+                <div class="flex flex-col items-center mb-6">
+                    <div class="flex items-center gap-2.5 mb-2">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-orange to-orange-700 flex items-center justify-center shadow-lg shadow-brand-orange/20">
+                            <i data-lucide="play" class="w-5 h-5 text-white fill-white ml-0.5"></i>
+                        </div>
+                        <span class="text-2xl font-extrabold tracking-tight text-white">DÊ <span class="text-brand-orange">PLAY</span></span>
                     </div>
+                    <p id="auth-tagline-desktop" class="text-sm text-zinc-200 text-center min-h-[2.5rem] flex items-center justify-center transition-opacity duration-500">
+                        Sua vez de dar play na vida.
+                    </p>
                 </div>
-                <div>
-                    <label class="block text-xs font-medium text-zinc-300 mb-1.5">Senha</label>
-                    <div class="relative">
-                        <i data-lucide="lock" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="password" id="login-password" required placeholder="••••••••"
-                            class="w-full bg-brand-black/80 border border-brand-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
-                    </div>
-                </div>
-                <button type="submit" id="btn-login-submit" class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-semibold py-2.5 rounded-xl transition-all shadow-lg shadow-brand-orange/20 flex items-center justify-center gap-2 mt-2">
-                    <span>Entrar na Plataforma</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </button>
-            </form>
 
-            <!-- CADASTRO -->
-            <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3.5 hidden">
-                <div class="grid grid-cols-3 gap-2.5">
-                    <div class="col-span-2">
-                        <label class="block text-xs font-medium text-zinc-300 mb-1">Nome de Exibição</label>
-                        <input type="text" id="reg-name" required placeholder="Seu nome"
+                <div class="grid grid-cols-2 bg-brand-black/80 p-1 rounded-xl border border-brand-border mb-5">
+                    <button type="button" id="tab-btn-login" onclick="switchAuthTab('login')" class="py-2 text-sm font-semibold rounded-lg bg-brand-card text-white shadow transition-all">Entrar</button>
+                    <button type="button" id="tab-btn-register" onclick="switchAuthTab('register')" class="py-2 text-sm font-medium rounded-lg text-zinc-400 hover:text-white transition-all">Criar Conta</button>
+                </div>
+
+                <!-- LOGIN -->
+                <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1.5">E-mail</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="email" id="login-email" required placeholder="seu@email.com.br"
+                                class="w-full bg-brand-black/80 border border-brand-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1.5">Senha</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="password" id="login-password" required placeholder="••••••••"
+                                class="w-full bg-brand-black/80 border border-brand-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
+                        </div>
+                    </div>
+                    <button type="submit" id="btn-login-submit" class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-semibold py-2.5 rounded-xl transition-all shadow-lg shadow-brand-orange/20 flex items-center justify-center gap-2 mt-2">
+                        <span>Entrar na Plataforma</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+
+                <!-- CADASTRO -->
+                <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div class="col-span-2">
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">Nome de Exibição</label>
+                            <input type="text" id="reg-name" required placeholder="Seu nome"
+                                class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">Idade</label>
+                            <input type="number" id="reg-age" required min="18" max="99" placeholder="25"
+                                class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">Estado</label>
+                            <select id="reg-uf" required onchange="loadCitiesForSelect('reg-uf', 'reg-city')"
+                                class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
+                                <option value="">UF</option>
+                            </select>
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">Cidade</label>
+                            <select id="reg-city" required disabled
+                                class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange disabled:opacity-50">
+                                <option value="">Selecione o estado</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">Eu sou</label>
+                            <select id="reg-gender" onchange="syncDefaultInterest()" class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
+                                <option value="M">Homem</option>
+                                <option value="F">Mulher</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">Tenho interesse em</label>
+                            <div class="flex items-center gap-3 h-[38px] px-2.5 bg-brand-black/80 border border-brand-border rounded-xl">
+                                <label class="flex items-center gap-1.5 text-xs text-zinc-200 cursor-pointer">
+                                    <input type="checkbox" id="reg-int-f" checked class="accent-brand-orange rounded"> Mulheres
+                                </label>
+                                <label class="flex items-center gap-1.5 text-xs text-zinc-200 cursor-pointer">
+                                    <input type="checkbox" id="reg-int-m" class="accent-brand-orange rounded"> Homens
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">E-mail</label>
+                        <input type="email" id="reg-email" required placeholder="seu@email.com.br"
                             class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-zinc-300 mb-1">Idade</label>
-                        <input type="number" id="reg-age" required min="18" max="99" placeholder="25"
-                            class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Senha</label>
+                        <input type="password" id="reg-password" required minlength="6" placeholder="Mínimo 6 caracteres"
+                            class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
                     </div>
-                </div>
 
-                <!-- UF + CIDADE (IBGE) -->
-                <div class="grid grid-cols-3 gap-2.5">
-                    <div>
-                        <label class="block text-xs font-medium text-zinc-300 mb-1">Estado</label>
-                        <select id="reg-uf" required onchange="loadCitiesForSelect('reg-uf', 'reg-city')"
-                            class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
-                            <option value="">UF</option>
-                        </select>
-                    </div>
-                    <div class="col-span-2">
-                        <label class="block text-xs font-medium text-zinc-300 mb-1">Cidade</label>
-                        <select id="reg-city" required disabled
-                            class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange disabled:opacity-50">
-                            <option value="">Selecione o estado</option>
-                        </select>
-                    </div>
-                </div>
+                    <label class="flex items-start gap-2.5 cursor-pointer pt-1">
+                        <input type="checkbox" id="reg-age-confirm" required class="mt-0.5 accent-brand-orange rounded w-4 h-4">
+                        <span class="text-xs text-zinc-300 leading-relaxed">
+                            Confirmo ter <strong class="text-white">18 anos ou mais</strong> e concordo com os Termos de Uso e LGPD do DÊ PLAY.
+                        </span>
+                    </label>
 
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-medium text-zinc-300 mb-1">Eu sou</label>
-                        <select id="reg-gender" onchange="syncDefaultInterest()" class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
-                            <option value="M">Homem</option>
-                            <option value="F">Mulher</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-zinc-300 mb-1">Tenho interesse em</label>
-                        <div class="flex items-center gap-3 h-[38px] px-2.5 bg-brand-black/80 border border-brand-border rounded-xl">
-                            <label class="flex items-center gap-1.5 text-xs text-zinc-200 cursor-pointer">
-                                <input type="checkbox" id="reg-int-f" checked class="accent-brand-orange rounded"> Mulheres
-                            </label>
-                            <label class="flex items-center gap-1.5 text-xs text-zinc-200 cursor-pointer">
-                                <input type="checkbox" id="reg-int-m" class="accent-brand-orange rounded"> Homens
-                            </label>
-                        </div>
-                    </div>
-                </div>
+                    <button type="submit" id="btn-reg-submit" class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-semibold py-2.5 rounded-xl transition-all shadow-lg shadow-brand-orange/20">
+                        Criar Minha Conta
+                    </button>
+                </form>
+            </div>
 
-                <div>
-                    <label class="block text-xs font-medium text-zinc-300 mb-1">E-mail</label>
-                    <input type="email" id="reg-email" required placeholder="seu@email.com.br"
-                        class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-zinc-300 mb-1">Senha</label>
-                    <input type="password" id="reg-password" required minlength="6" placeholder="Mínimo 6 caracteres"
-                        class="w-full bg-brand-black/80 border border-brand-border rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
-                </div>
-
-                <label class="flex items-start gap-2.5 cursor-pointer pt-1">
-                    <input type="checkbox" id="reg-age-confirm" required class="mt-0.5 accent-brand-orange rounded w-4 h-4">
-                    <span class="text-xs text-zinc-300 leading-relaxed">
-                        Confirmo ter <strong class="text-white">18 anos ou mais</strong> e concordo com os Termos de Uso e LGPD do DÊ PLAY.
-                    </span>
-                </label>
-
-                <button type="submit" id="btn-reg-submit" class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-semibold py-2.5 rounded-xl transition-all shadow-lg shadow-brand-orange/20">
-                    Criar Minha Conta
-                </button>
-            </form>
+            <!-- RESUMO DA FILOSOFIA NO LADO OPOSTO (DESKTOP) -->
+            <div class="col-span-7 max-w-xl pl-8 text-left fade-in">
+                <span class="inline-block text-[11px] uppercase tracking-[0.2em] font-bold text-brand-orange mb-2">
+                    A Filosofia DÊ PLAY
+                </span>
+                <h1 class="text-4xl font-extrabold text-white leading-tight drop-shadow">
+                    Companhia, estilo de vida e acordos claros — sem rótulos.
+                </h1>
+                <p class="text-base text-zinc-200/90 mt-3 leading-relaxed drop-shadow">
+                    Relações modernas entre adultos não precisam de roteiros engessados. Aqui, afinidade, generosidade, viagens e apoio mútuo são combinados com naturalidade, respeito e discrição.
+                </p>
+            </div>
         </div>
-        <p class="text-xs text-zinc-400 mt-6 relative z-10">© 2026 DÊ PLAY. Ambiente exclusivo para maiores de 18 anos.</p>
+
+        <!-- RODAPÉ MOBILE: APENAS 2 LINKS (LOGIN E NOSSA FILOSOFIA) -->
+        <div class="lg:hidden flex flex-col items-center gap-3 pb-2 relative z-10 fade-in">
+            <div class="grid grid-cols-2 gap-3 w-full max-w-sm">
+                <button type="button" onclick="openMobileAuthModal()"
+                    class="py-3 px-4 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-semibold text-sm shadow-lg shadow-brand-orange/30 flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i> Login
+                </button>
+                <button type="button" onclick="openPhilosophyModal()"
+                    class="py-3 px-4 rounded-xl bg-brand-surface/85 backdrop-blur-md hover:bg-brand-card text-white border border-brand-border font-semibold text-sm flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-brand-orange"></i> Nossa Filosofia
+                </button>
+            </div>
+            <p class="text-[11px] text-zinc-300/80 text-center">© 2026 DÊ PLAY. Ambiente exclusivo para maiores de 18 anos.</p>
+        </div>
+
+        <p class="hidden lg:block text-xs text-zinc-300/80 text-center relative z-10">© 2026 DÊ PLAY. Ambiente exclusivo para maiores de 18 anos.</p>
     </section>
+
+    <!-- ==================== MODAL MOBILE: LOGIN / CADASTRO ==================== -->
+    <div id="mobile-auth-modal" class="lg:hidden fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div id="mobile-auth-card-slot" class="bg-brand-surface border border-brand-border rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl fade-in p-6 relative">
+            <button type="button" onclick="closeMobileAuthModal()" class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-brand-card hover:bg-brand-orange text-white flex items-center justify-center transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL MOBILE: NOSSA FILOSOFIA ==================== -->
+    <div id="philosophy-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-brand-surface border border-brand-border rounded-2xl max-w-md w-full shadow-2xl fade-in p-6 relative">
+            <button type="button" onclick="closePhilosophyModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-brand-card hover:bg-brand-orange text-white flex items-center justify-center transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <span class="inline-block text-[11px] uppercase tracking-[0.2em] font-bold text-brand-orange mb-1.5">
+                A Filosofia DÊ PLAY
+            </span>
+            <h3 class="text-xl font-extrabold text-white leading-snug mb-3">
+                Companhia, estilo de vida e acordos claros — sem rótulos.
+            </h3>
+            <p class="text-sm text-zinc-300 leading-relaxed mb-5">
+                Relações modernas entre adultos não precisam de roteiros engessados. Aqui, afinidade, generosidade, viagens e apoio mútuo são combinados com naturalidade, respeito e discrição.
+            </p>
+            <button type="button" onclick="closePhilosophyModal(); openMobileAuthModal();"
+                class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-semibold py-2.5 rounded-xl transition-all">
+                Fazer Login ou Criar Conta
+            </button>
+        </div>
+    </div>
 
     <!-- ==================== TELA 2: VISÃO DO USUÁRIO ==================== -->
     <section id="view-user" class="hidden min-h-screen flex flex-col">
@@ -492,10 +569,8 @@
         const UPLOAD_WORKER_URL = 'https://deplay-upload.cristiano14053.workers.dev';
         const MAX_GALLERY_PHOTOS = 10;
 
-        // FUNDOS ROTATIVOS DA TELA INICIAL (subir como bg1.jpg, bg2.jpg, bg3.jpg, bg4.jpg)
         const AUTH_BACKGROUNDS = ['bg1.jpeg', 'bg2.jpeg', 'bg3.jpeg', 'bg4.jpeg'];
 
-        // 200 FRASES RANDÔMICAS — FILOSOFIA DÊ PLAY
         const PLAY_PHRASES = [
             "Sua vez de dar play na vida.",
             "Você merece dar play na alegria.",
@@ -711,25 +786,31 @@
         }
 
         function initAuthVisuals() {
-            // Frases randômicas
-            const el = document.getElementById('auth-tagline');
-            if (el) {
+            const els = [
+                document.getElementById('auth-tagline-desktop'),
+                document.getElementById('auth-tagline-mobile')
+            ].filter(Boolean);
+
+            if (els.length) {
                 lastPhraseIdx = pickRandomIndex(PLAY_PHRASES.length, lastPhraseIdx);
-                el.textContent = PLAY_PHRASES[lastPhraseIdx];
+                const firstPhrase = PLAY_PHRASES[lastPhraseIdx];
+                els.forEach(el => { el.textContent = firstPhrase; });
 
                 if (taglineInterval) clearInterval(taglineInterval);
                 taglineInterval = setInterval(() => {
                     if (document.getElementById('view-auth').classList.contains('hidden')) return;
-                    el.style.opacity = '0';
+                    els.forEach(el => { el.style.opacity = '0'; });
                     setTimeout(() => {
                         lastPhraseIdx = pickRandomIndex(PLAY_PHRASES.length, lastPhraseIdx);
-                        el.textContent = PLAY_PHRASES[lastPhraseIdx];
-                        el.style.opacity = '1';
+                        const nextPhrase = PLAY_PHRASES[lastPhraseIdx];
+                        els.forEach(el => {
+                            el.textContent = nextPhrase;
+                            el.style.opacity = '1';
+                        });
                     }, 400);
                 }, 7000);
             }
 
-            // Fundos randômicos
             const bgEl = document.getElementById('auth-bg-layer');
             if (bgEl && AUTH_BACKGROUNDS.length) {
                 lastBgIdx = pickRandomIndex(AUTH_BACKGROUNDS.length, lastBgIdx);
@@ -746,6 +827,49 @@
                     }, 900);
                 }, 9000);
             }
+        }
+
+        // ==================== MODAIS MOBILE (LOGIN & FILOSOFIA) ====================
+        let authCardOriginalParent = null;
+
+        function openMobileAuthModal() {
+            const modal = document.getElementById('mobile-auth-modal');
+            const slot = document.getElementById('mobile-auth-card-slot');
+            const card = document.getElementById('desktop-auth-card');
+            if (!authCardOriginalParent) authCardOriginalParent = card.parentElement;
+
+            slot.appendChild(card);
+            card.classList.remove('hidden', 'col-span-5', 'max-w-md', 'bg-brand-surface/85', 'backdrop-blur-md', 'border-brand-border/80', 'p-7', 'shadow-2xl');
+            card.classList.add('w-full', 'pt-2');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeMobileAuthModal() {
+            const modal = document.getElementById('mobile-auth-modal');
+            const card = document.getElementById('desktop-auth-card');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+
+            if (authCardOriginalParent && card.parentElement !== authCardOriginalParent) {
+                card.className = 'col-span-5 w-full max-w-md bg-brand-surface/85 backdrop-blur-md border border-brand-border/80 rounded-2xl p-7 shadow-2xl fade-in';
+                authCardOriginalParent.prepend(card);
+            }
+        }
+
+        function openPhilosophyModal() {
+            const modal = document.getElementById('philosophy-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closePhilosophyModal() {
+            const modal = document.getElementById('philosophy-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }
 
         const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -1032,6 +1156,7 @@
             if (error) { showToast(error.message, 'danger'); return; }
 
             if (data.session) {
+                closeMobileAuthModal();
                 await ensureProfileExists(data.user, { name, age, city, uf, lat, lng, gender, interested_in });
                 await bootApp(data.session);
                 showToast('Conta criada com sucesso!', 'success');
@@ -1053,6 +1178,7 @@
             btn.disabled = false;
 
             if (error) { showToast('E-mail ou senha inválidos.', 'danger'); return; }
+            closeMobileAuthModal();
             await bootApp(data.session);
         }
 
