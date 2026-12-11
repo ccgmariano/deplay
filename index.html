@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DÊ PLAY — Conexões Exclusivas</title>
+    
+    <!-- Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            black: '#09090B',
+                            surface: '#121215',
+                            card: '#18181B',
+                            border: '#27272A',
+                            orange: '#FF6600',
+                            orangeHover: '#FF7A00',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Chart.js CDN para gráficos do Painel Admin -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Estilização customizada para scrollbar e animações sutis */
+        body {
+            background-color: #09090B;
+            color: #F4F4F5;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090B;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272A;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF6600;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-brand-black text-zinc-100 antialiased selection:bg-brand-orange selection:text-white">
+
+    <!-- ==================== CONTAINER DE TOASTS (NOTIFICAÇÕES) ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== TELA 1: LOGIN E CADASTRO ==================== -->
+    <section id="view-auth" class="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden">
+        <!-- Efeito de brilho sutil laranja no fundo -->
+        <div class="absolute top-[-10%] left-1/2 -translate-x-1/2 w-[500px] h-[300px] bg-brand-orange/15 blur-[120px] rounded-full pointer-events-none"></div>
+
+        <div class="w-full max-w-md bg-brand-surface border border-brand-border rounded-2xl p-6 sm:p-8 shadow-2xl relative z-10 fade-in">
+            <!-- Logo DÊ PLAY -->
+            <div class="flex flex-col items-center mb-8">
+                <div class="flex items-center gap-2.5 mb-2">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-orange to-orange-700 flex items-center justify-center shadow-lg shadow-brand-orange/20">
+                        <i data-lucide="play" class="w-5 h-5 text-white fill-white ml-0.5"></i>
+                    </div>
+                    <span class="text-2xl font-extrabold tracking-tight text-white">DÊ <span class="text-brand-orange">PLAY</span></span>
+                </div>
+                <p id="auth-subtitle" class="text-sm text-zinc-400 text-center">Conexões autênticas, acordos claros e estilo de vida.</p>
+            </div>
+
+            <!-- Abas Entrar / Criar Conta -->
+            <div class="grid grid-cols-2 bg-brand-black p-1 rounded-xl border border-brand-border mb-6">
+                <button type="button" id="tab-btn-login" onclick="switchAuthTab('login')" class="py-2 text-sm font-semibold rounded-lg bg-brand-card text-white shadow transition-all">
+                    Entrar
+                </button>
+                <button type="button" id="tab-btn-register" onclick="switchAuthTab('register')" class="py-2 text-sm font-medium rounded-lg text-zinc-400 hover:text-white transition-all">
+                    Criar Conta
+                </button>
+            </div>
+
+            <!-- Formulário de Login -->
+            <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">E-mail</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="email" id="login-email" required placeholder="seu@email.com.br"
+                            class="w-full bg-brand-black border border-brand-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange transition-colors">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Senha</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="login-password" required placeholder="••••••••"
+                            class="w-full bg-brand-black border border-brand-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange transition-colors">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-semibold py-2.5 rounded-xl transition-all shadow-lg shadow-brand-orange/20 flex items-center justify-center gap-2 mt-2">
+                    <span>Entrar na Plataforma</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <!-- Formulário de Cadastro (Oculto inicialmente) -->
+            <form id="form-register" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Nome de Exibição</label>
+                    <input type="text" id="reg-name" required placeholder="Como deseja ser chamado(a)"
+                        class="w-full bg-brand-black border border-brand-border rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Categoria</label>
+                    <select id="reg-category" required class="w-full bg-brand-black border border-brand-border rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-orange">
+                        <option value="Sugar Baby">Sugar Baby</option>
+                        <option value="Sugar Daddy">Sugar Daddy</option>
+                        <option value="Sugar Mommy">Sugar Mommy</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">E-mail</label>
+                    <input type="email" id="reg-email" required placeholder="seu@email.com.br"
+                        class="w-full bg-brand-black border border-brand-border rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Senha</label>
+                    <input type="password" id="reg-password" required placeholder="Mínimo 6 caracteres"
+                        class="w-full bg-brand-black border border-brand-border rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
+                </div>
+                <label class="flex items-start gap-2.5 cursor-pointer pt-1">
+                    <input type="checkbox" id="reg-age" required class="mt-1 accent-brand-orange rounded w-4 h-4">
+                    <span class="text-xs text-zinc-400 leading-relaxed">
+                        Confirmo que tenho <strong class="text-zinc-200">18 anos ou mais</strong> e concordo com os Termos de Uso e Política de Privacidade (LGPD) da plataforma DÊ PLAY.
+                    </span>
+                </label>
+                <button type="submit" class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-semibold py-2.5 rounded-xl transition-all shadow-lg shadow-brand-orange/20">
+                    Criar Minha Conta
+                </button>
+            </form>
+
+            <!-- Acesso Rápido (Demo) -->
+            <div class="mt-7 pt-5 border-t border-brand-border">
+                <p class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold text-center mb-3">Acesso Rápido (Demo)</p>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="quickLogin('admin')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-brand-card hover:bg-zinc-800 border border-brand-border text-xs font-medium text-zinc-300 transition-colors">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-brand-orange"></i>
+                        Entrar como Admin
+                    </button>
+                    <button type="button" onclick="quickLogin('user')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-brand-card hover:bg-zinc-800 border border-brand-border text-xs font-medium text-zinc-300 transition-colors">
+                        <i data-lucide="user" class="w-3.5 h-3.5 text-brand-orange"></i>
+                        Entrar como Usuário
+                    </button>
+                </div>
+            </div>
+        </div>
+        <p class="text-xs text-zinc-600 mt-6">© 2026 DÊ PLAY. Ambiente exclusivo para maiores de 18 anos.</p>
+    </section>
+
+    <!-- ==================== TELA 2: VISÃO DO USUÁRIO (VITRINE + CHAT) ==================== -->
+    <section id="view-user" class="hidden min-h-screen flex flex-col">
+        <!-- Navbar Superior -->
+        <header class="sticky top-0 z-30 bg-brand-surface/90 backdrop-blur-md border-b border-brand-border">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+                <!-- Logo -->
+                <div class="flex items-center gap-2 cursor-pointer" onclick="switchUserTab('explore')">
+                    <div class="w-8 h-8 rounded-lg bg-brand-orange flex items-center justify-center">
+                        <i data-lucide="play" class="w-4 h-4 text-white fill-white ml-0.5"></i>
+                    </div>
+                    <span class="text-lg font-extrabold tracking-tight text-white">DÊ <span class="text-brand-orange">PLAY</span></span>
+                </div>
+
+                <!-- Navegação Central -->
+                <nav class="hidden md:flex items-center gap-1 bg-brand-black p-1 rounded-xl border border-brand-border">
+                    <button onclick="switchUserTab('explore')" id="nav-user-explore" class="px-4 py-1.5 rounded-lg text-sm font-medium bg-brand-card text-white transition-all flex items-center gap-2">
+                        <i data-lucide="compass" class="w-4 h-4 text-brand-orange"></i> Explorar
+                    </button>
+                    <button onclick="switchUserTab('messages')" id="nav-user-messages" class="px-4 py-1.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-white transition-all flex items-center gap-2">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i> Mensagens
+                        <span id="unread-badge" class="bg-brand-orange text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">2</span>
+                    </button>
+                    <button onclick="switchUserTab('favorites')" id="nav-user-favorites" class="px-4 py-1.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-white transition-all flex items-center gap-2">
+                        <i data-lucide="heart" class="w-4 h-4"></i> Favoritos
+                        <span id="fav-count-badge" class="text-xs text-zinc-500 font-semibold">(0)</span>
+                    </button>
+                </nav>
+
+                <!-- Ações Direita (Plano + Sair) -->
+                <div class="flex items-center gap-2.5">
+                    <button onclick="toggleUserPlan()" id="btn-user-plan" title="Clique para alternar entre VIP e Gratuito (Teste)"
+                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-orange/15 border border-brand-orange/40 text-brand-orange text-xs font-bold hover:bg-brand-orange/25 transition-all">
+                        <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+                        <span id="user-plan-label">PLANO VIP</span>
+                    </button>
+                    <button onclick="logout()" class="p-2 rounded-xl bg-brand-card hover:bg-zinc-800 border border-brand-border text-zinc-400 hover:text-white transition-colors" title="Sair">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navegação Mobile -->
+            <div class="md:hidden flex border-t border-brand-border bg-brand-black">
+                <button onclick="switchUserTab('explore')" id="mob-user-explore" class="flex-1 py-2.5 text-xs font-semibold text-brand-orange flex flex-col items-center gap-1">
+                    <i data-lucide="compass" class="w-4 h-4"></i> Explorar
+                </button>
+                <button onclick="switchUserTab('messages')" id="mob-user-messages" class="flex-1 py-2.5 text-xs font-medium text-zinc-400 flex flex-col items-center gap-1">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i> Mensagens
+                </button>
+                <button onclick="switchUserTab('favorites')" id="mob-user-favorites" class="flex-1 py-2.5 text-xs font-medium text-zinc-400 flex flex-col items-center gap-1">
+                    <i data-lucide="heart" class="w-4 h-4"></i> Favoritos
+                </button>
+            </div>
+        </header>
+
+        <!-- Conteúdo Principal do Usuário -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+            
+            <!-- ABA: EXPLORAR / FAVORITOS -->
+            <div id="user-tab-explore" class="fade-in">
+                <!-- Barra de Filtros -->
+                <div id="explore-filters-bar" class="bg-brand-surface border border-brand-border rounded-2xl p-4 mb-6 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="filter-search" oninput="renderProfiles()" placeholder="Buscar por nome ou cidade (ex: Florianópolis, São Paulo...)"
+                            class="w-full bg-brand-black border border-brand-border rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-orange">
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <select id="filter-category" onchange="renderProfiles()" class="bg-brand-black border border-brand-border rounded-xl px-3.5 py-2 text-sm text-zinc-200 focus:outline-none focus:border-brand-orange">
+                            <option value="ALL">Todas as Categorias</option>
+                            <option value="Sugar Baby">Sugar Baby</option>
+                            <option value="Sugar Daddy">Sugar Daddy</option>
+                            <option value="Sugar Mommy">Sugar Mommy</option>
+                        </select>
+
+                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-brand-black border border-brand-border cursor-pointer hover:border-zinc-700 text-xs font-medium text-zinc-300 select-none">
+                            <input type="checkbox" id="filter-verified" onchange="renderProfiles()" class="accent-brand-orange rounded">
+                            <i data-lucide="badge-check" class="w-3.5 h-3.5 text-brand-orange"></i> Verificados
+                        </label>
+
+                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-brand-black border border-brand-border cursor-pointer hover:border-zinc-700 text-xs font-medium text-zinc-300 select-none">
+                            <input type="checkbox" id="filter-online" onchange="renderProfiles()" class="accent-brand-orange rounded">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Online agora
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Título da Seção -->
+                <div class="flex items-center justify-between mb-4">
+                    <h2 id="explore-heading" class="text-lg font-bold text-white">Perfis em Destaque</h2>
+                    <span id="profiles-count" class="text-xs text-zinc-400"></span>
+                </div>
+
+                <!-- Grid de Perfis -->
+                <div id="profiles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                    <!-- Cards renderizados via JS -->
+                </div>
+            </div>
+
+            <!-- ABA: MENSAGENS (CHAT) -->
+            <div id="user-tab-messages" class="hidden fade-in">
+                <div class="bg-brand-surface border border-brand-border rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 h-[calc(100vh-160px)] min-h-[500px]">
+                    <!-- Lista de Conversas -->
+                    <div class="md:col-span-4 border-b md:border-b-0 md:border-r border-brand-border flex flex-col bg-brand-black/40">
+                        <div class="p-4 border-b border-brand-border">
+                            <h3 class="font-bold text-white text-sm">Suas Conversas</h3>
+                        </div>
+                        <div id="chat-conversations-list" class="flex-1 overflow-y-auto divide-y divide-brand-border/50">
+                            <!-- Renderizado via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Janela de Chat Ativa -->
+                    <div class="md:col-span-8 flex flex-col bg-brand-surface">
+                        <!-- Cabeçalho do Chat -->
+                        <div id="chat-active-header" class="p-4 border-b border-brand-border flex items-center justify-between bg-brand-card/50">
+                            <!-- Preenchido via JS -->
+                        </div>
+
+                        <!-- Histórico de Mensagens -->
+                        <div id="chat-messages-area" class="flex-1 p-4 overflow-y-auto space-y-3">
+                            <!-- Mensagens via JS -->
+                        </div>
+
+                        <!-- Input de Envio -->
+                        <form onsubmit="sendChatMessage(event)" class="p-3.5 border-t border-brand-border bg-brand-black/60 flex items-center gap-2.5">
+                            <input type="text" id="chat-input" placeholder="Escreva sua mensagem..." autocomplete="off"
+                                class="flex-1 bg-brand-card border border-brand-border rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-orange">
+                            <button type="submit" class="bg-brand-orange hover:bg-brand-orangeHover text-white p-2.5 rounded-xl transition-colors flex items-center justify-center shadow-lg shadow-brand-orange/20">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- ==================== MODAL DE DETALHES DO PERFIL ==================== -->
+    <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-brand-surface border border-brand-border rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl fade-in relative">
+            <button onclick="closeProfileModal()" class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-black/60 hover:bg-brand-orange text-white flex items-center justify-center transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <div id="profile-modal-content">
+                <!-- Preenchido dinamicamente via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TELA 3: PAINEL ADMINISTRATIVO ==================== -->
+    <section id="view-admin" class="hidden min-h-screen flex flex-col lg:flex-row bg-brand-black">
+        <!-- Sidebar Admin -->
+        <aside class="w-full lg:w-64 bg-brand-surface border-b lg:border-b-0 lg:border-r border-brand-border flex flex-col shrink-0">
+            <div class="p-5 border-b border-brand-border flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-brand-orange flex items-center justify-center">
+                        <i data-lucide="play" class="w-4 h-4 text-white fill-white ml-0.5"></i>
+                    </div>
+                    <div>
+                        <span class="text-base font-extrabold text-white block leading-none">DÊ <span class="text-brand-orange">PLAY</span></span>
+                        <span class="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">Painel Admin</span>
+                    </div>
+                </div>
+                <button onclick="logout()" class="lg:hidden p-2 rounded-lg bg-brand-card text-zinc-400 hover:text-white">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <nav class="p-3 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible flex-1">
+                <button onclick="switchAdminTab('overview')" id="admin-nav-overview" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-brand-orange/15 text-brand-orange whitespace-nowrap transition-all">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Visão Geral
+                </button>
+                <button onclick="switchAdminTab('popularity')" id="admin-nav-popularity" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-brand-card whitespace-nowrap transition-all">
+                    <i data-lucide="flame" class="w-4 h-4"></i> Popularidade
+                </button>
+                <button onclick="switchAdminTab('audit')" id="admin-nav-audit" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-brand-card whitespace-nowrap transition-all">
+                    <i data-lucide="eye" class="w-4 h-4"></i> Auditoria de Chats
+                </button>
+                <button onclick="switchAdminTab('moderation')" id="admin-nav-moderation" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-brand-card whitespace-nowrap transition-all">
+                    <i data-lucide="shield-alert" class="w-4 h-4"></i> Moderação
+                    <span id="admin-mod-badge" class="ml-auto bg-brand-orange text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">5</span>
+                </button>
+            </nav>
+
+            <div class="hidden lg:block p-4 border-t border-brand-border">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-9 h-9 rounded-full bg-brand-orange/20 border border-brand-orange/40 flex items-center justify-center text-brand-orange font-bold text-xs">
+                        AD
+                    </div>
+                    <div class="overflow-hidden">
+                        <p class="text-xs font-bold text-white truncate">Administrador</p>
+                        <p class="text-[11px] text-zinc-500 truncate">admin@deplay.com.br</p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="w-full py-2 px-3 rounded-xl bg-brand-card hover:bg-zinc-800 border border-brand-border text-xs font-medium text-zinc-300 flex items-center justify-center gap-2 transition-colors">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Encerrar Sessão
+                </button>
+            </div>
+        </aside>
+
+        <!-- Área de Conteúdo do Admin -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+            
+            <!-- SEÇÃO A: VISÃO GERAL (KPIs E FINANCEIRO) -->
+            <div id="admin-tab-overview" class="space-y-6 fade-in">
+                <div>
+                    <h1 class="text-2xl font-bold text-white">Visão Geral da Plataforma</h1>
+                    <p class="text-sm text-zinc-400">Métricas operacionais, base de usuários e desempenho financeiro em tempo real.</p>
+                </div>
+
+                <!-- Cards de KPIs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="bg-brand-surface border border-brand-border rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-medium text-zinc-400">Total de Usuários</span>
+                            <div class="w-8 h-8 rounded-lg bg-brand-orange/15 text-brand-orange flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></div>
+                        </div>
+                        <p class="text-2xl font-extrabold text-white">4.892</p>
+                        <p class="text-xs text-emerald-400 mt-1 flex items-center gap-1"><i data-lucide="trending-up" class="w-3 h-3"></i> +14,2% este mês</p>
+                    </div>
+
+                    <div class="bg-brand-surface border border-brand-border rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-medium text-zinc-400">Novos Cadastros</span>
+                            <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center"><i data-lucide="user-plus" class="w-4 h-4"></i></div>
+                        </div>
+                        <p class="text-2xl font-extrabold text-white">48 <span class="text-xs font-normal text-zinc-400">hoje</span></p>
+                        <p class="text-xs text-zinc-400 mt-1">612 novos nos últimos 30 dias</p>
+                    </div>
+
+                    <div class="bg-brand-surface border border-brand-border rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-medium text-zinc-400">Assinantes VIP Ativos</span>
+                            <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center"><i data-lucide="crown" class="w-4 h-4"></i></div>
+                        </div>
+                        <p class="text-2xl font-extrabold text-white">742</p>
+                        <p class="text-xs text-emerald-400 mt-1">Taxa de conversão: 15,1%</p>
+                    </div>
+
+                    <div class="bg-brand-surface border border-brand-border rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-medium text-zinc-400">Faturamento Mensal</span>
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i data-lucide="dollar-sign" class="w-4 h-4"></i></div>
+                        </div>
+                        <p class="text-2xl font-extrabold text-white">R$ 147.658</p>
+                        <p class="text-xs text-emerald-400 mt-1">+22,8% vs. mês anterior</p>
+                    </div>
+                </div>
+
+                <!-- Proporção de Categorias -->
+                <div class="bg-brand-surface border border-brand-border rounded-2xl p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                        <h3 class="text-sm font-bold text-white">Proporção da Base (Daddies/Mommies vs. Babies)</h3>
+                        <div class="flex items-center gap-4 text-xs">
+                            <span class="flex items-center gap-1.5 text-zinc-300"><span class="w-2.5 h-2.5 rounded-full bg-brand-orange"></span> Sugar Babies (68% - 3.326)</span>
+                            <span class="flex items-center gap-1.5 text-zinc-300"><span class="w-2.5 h-2.5 rounded-full bg-zinc-400"></span> Daddies/Mommies (32% - 1.566)</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-3.5 bg-brand-black rounded-full overflow-hidden flex">
+                        <div class="bg-brand-orange h-full" style="width: 68%"></div>
+                        <div class="bg-zinc-500 h-full" style="width: 32%"></div>
+                    </div>
+                </div>
+
+                <!-- Gráfico de Crescimento -->
+                <div class="bg-brand-surface border border-brand-border rounded-2xl p-5">
+                    <h3 class="text-sm font-bold text-white mb-4">Crescimento de Usuários e Receita (Últimos 6 Meses)</h3>
+                    <div class="h-72 w-full">
+                        <canvas id="adminGrowthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEÇÃO B: POPULARIDADE E ENGAJAMENTO -->
+            <div id="admin-tab-popularity" class="hidden space-y-6 fade-in">
+                <div>
+                    <h1 class="text-2xl font-bold text-white">Popularidade e Engajamento</h1>
+                    <p class="text-sm text-zinc-400">Rankings de perfis com maior tração, visualizações e volume de conversas.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    <!-- Mais Visualizados -->
+                    <div class="bg-brand-surface border border-brand-border rounded-2xl p-5">
+                        <div class="flex items-center gap-2 mb-4">
+                            <i data-lucide="eye" class="w-4 h-4 text-brand-orange"></i>
+                            <h3 class="text-sm font-bold text-white">Mais Visualizados (30d)</h3>
+                        </div>
+                        <div id="rank-views" class="space-y-3"></div>
+                    </div>
+
+                    <!-- Mais Favoritados -->
+                    <div class="bg-brand-surface border border-brand-border rounded-2xl p-5">
+                        <div class="flex items-center gap-2 mb-4">
+                            <i data-lucide="heart" class="w-4 h-4 text-brand-orange"></i>
+                            <h3 class="text-sm font-bold text-white">Mais Favoritados</h3>
+                        </div>
+                        <div id="rank-favorites" class="space-y-3"></div>
+                    </div>
+
+                    <!-- Maior Volume de Mensagens -->
+                    <div class="bg-brand-surface border border-brand-border rounded-2xl p-5">
+                        <div class="flex items-center gap-2 mb-4">
+                            <i data-lucide="message-square" class="w-4 h-4 text-brand-orange"></i>
+                            <h3 class="text-sm font-bold text-white">Maior Volume de Interações</h3>
+                        </div>
+                        <div id="rank-messages" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEÇÃO C: AUDITORIA DE MENSAGENS -->
+            <div id="admin-tab-audit" class="hidden space-y-5 fade-in">
+                <div>
+                    <h1 class="text-2xl font-bold text-white">Auditoria de Mensagens</h1>
+                    <p class="text-sm text-zinc-400">Monitoramento preventivo contra golpes, envio de contatos externos no plano gratuito e quebra de regras.</p>
+                </div>
+
+                <!-- Barra de Busca e Filtros Rápidos -->
+                <div class="bg-brand-surface border border-brand-border rounded-2xl p-4 space-y-3">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="audit-search" oninput="renderAuditLogs()" placeholder="Buscar por nome de usuário ou termo na mensagem..."
+                            class="w-full bg-brand-black border border-brand-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-orange">
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-zinc-500 font-medium mr-1">Alertas rápidos:</span>
+                        <button onclick="setAuditFilter('')" class="px-2.5 py-1 rounded-lg bg-brand-card hover:bg-zinc-800 border border-brand-border text-xs text-zinc-300">Todos</button>
+                        <button onclick="setAuditFilter('whatsapp')" class="px-2.5 py-1 rounded-lg bg-brand-orange/15 hover:bg-brand-orange/25 border border-brand-orange/30 text-xs text-brand-orange font-medium">whatsapp</button>
+                        <button onclick="setAuditFilter('pix')" class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs text-red-400 font-medium">pix</button>
+                        <button onclick="setAuditFilter('insta')" class="px-2.5 py-1 rounded-lg bg-brand-orange/15 hover:bg-brand-orange/25 border border-brand-orange/30 text-xs text-brand-orange font-medium">insta</button>
+                        <button onclick="setAuditFilter('telefone')" class="px-2.5 py-1 rounded-lg bg-brand-orange/15 hover:bg-brand-orange/25 border border-brand-orange/30 text-xs text-brand-orange font-medium">telefone</button>
+                    </div>
+                </div>
+
+                <!-- Lista de Conversas Auditadas -->
+                <div id="audit-logs-container" class="space-y-4">
+                    <!-- Renderizado via JS -->
+                </div>
+            </div>
+
+            <!-- SEÇÃO D: MODERAÇÃO E DENÚNCIAS -->
+            <div id="admin-tab-moderation" class="hidden space-y-6 fade-in">
+                <div>
+                    <h1 class="text-2xl font-bold text-white">Moderação e Denúncias</h1>
+                    <p class="text-sm text-zinc-400">Aprove novos perfis/fotos e tome ações rápidas sobre denúncias da comunidade.</p>
+                </div>
+
+                <!-- Fila de Aprovação -->
+                <div class="bg-brand-surface border border-brand-border rounded-2xl p-5">
+                    <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                        <i data-lucide="user-check" class="w-4 h-4 text-brand-orange"></i> Fila de Aprovação de Novos Perfis
+                    </h3>
+                    <div id="mod-approvals-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </div>
+
+                <!-- Lista de Denúncias -->
+                <div class="bg-brand-surface border border-brand-border rounded-2xl p-5">
+                    <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                        <i data-lucide="flag" class="w-4 h-4 text-red-500"></i> Denúncias Recentes
+                    </h3>
+                    <div id="mod-reports-list" class="space-y-3">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </section>
+
+    <!-- ==================== LÓGICA JAVASCRIPT ==================== -->
+    <script>
+        // ==================== DADOS FICTÍCIOS REALISTAS (PT-BR) ====================
+        const state = {
+            currentUserRole: null, // 'admin' | 'user'
+            userIsVip: true,
+            currentUserTab: 'explore',
+            favorites: [1, 4],
+            activeChatUserId: 1,
+            growthChartInstance: null
+        };
+
+        const profilesData = [
+            {
+                id: 1,
+                name: 'Camila Duarte',
+                age: 23,
+                city: 'Florianópolis, SC',
+                category: 'Sugar Baby',
+                verified: true,
+                online: true,
+                views: 1420,
+                favs: 312,
+                msgs: 480,
+                headline: 'Estudante de Arquitetura apaixonada por viagens, gastronomia e boas conversas.',
+                bio: 'Moro em Jurerê, adoro praia, vinhos e conhecer lugares novos. Busco alguém maduro, bem-sucedido e cavalheiro para compartilhar momentos leves e inesquecíveis.',
+                expectations: 'Viagens de fim de semana, jantares sofisticados e apoio nos meus projetos pessoais.',
+                avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=500&q=80',
+                photos: [
+                    'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=500&q=80',
+                    'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=500&q=80'
+                ]
+            },
+            {
+                id: 2,
+                name: 'Henrique Vasconcelos',
+                age: 44,
+                city: 'São Paulo, SP',
+                category: 'Sugar Daddy',
+                verified: true,
+                online: true,
+                views: 1180,
+                favs: 245,
+                msgs: 520,
+                headline: 'Empresário do setor financeiro. Discrição, generosidade e zero burocracia.',
+                bio: 'Executivo baseado na Faria Lima com agenda dinâmica entre SP, Rio e Europa. Valorizo companhia inteligente, bem-humorada e que goste de alta gastronomia.',
+                expectations: 'Acordo transparente, viagens internacionais e companhia para eventos.',
+                avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=500&q=80',
+                photos: [
+                    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=500&q=80'
+                ]
+            },
+            {
+                id: 3,
+                name: 'Isabela Nogueira',
+                age: 21,
+                city: 'Balneário Camboriú, SC',
+                category: 'Sugar Baby',
+                verified: true,
+                online: false,
+                views: 1310,
+                favs: 298,
+                msgs: 390,
+                headline: 'Modelo fitness e amante de passeios de lancha e música eletrônica.',
+                bio: 'Energia lá em cima, focada na minha carreira e no meu bem-estar. Adoro conversar com pessoas que têm visão de mundo e sabem aproveitar o melhor da vida.',
+                expectations: 'Mimos, experiências exclusivas e mentoria profissional.',
+                avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80',
+                photos: [
+                    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80'
+                ]
+            },
+            {
+                id: 4,
+                name: 'Patrícia Alencar',
+                age: 41,
+                city: 'Curitiba, PR',
+                category: 'Sugar Mommy',
+                verified: true,
+                online: true,
+                views: 980,
+                favs: 190,
+                msgs: 410,
+                headline: 'Médica dermatologista. Busco companhia leve, divertida e sem jogos.',
+                bio: 'Independente, realizada e com pouco tempo a perder. Gosto de viajar para vinícolas no Sul e aproveitar resorts de luxo nos feriados.',
+                expectations: 'Atenção genuína, boa conversa e parceria para aproveitar a vida.',
+                avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=500&q=80',
+                photos: [
+                    'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=500&q=80'
+                ]
+            },
+            {
+                id: 5,
+                name: 'Roberto Almeida',
+                age: 49,
+                city: 'Rio de Janeiro, RJ',
+                category: 'Sugar Daddy',
+                verified: false,
+                online: false,
+                views: 740,
+                favs: 112,
+                msgs: 215,
+                headline: 'Investidor imobiliário na Barra da Tijuca. Apreciador de charutos e arte.',
+                bio: 'Gosto de viver bem, sem estresse. Procuro alguém especial para jantar nos melhores restaurantes do Rio e viajar para fora do país.',
+                expectations: 'Relacionamento mutuamente benéfico com total respeito e sigilo.',
+                avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=80',
+                photos: [
+                    'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=80'
+                ]
+            },
+            {
+                id: 6,
+                name: 'Larissa Mendonça',
+                age: 25,
+                city: 'São Paulo, SP',
+                category: 'Sugar Baby',
+                verified: true,
+                online: true,
+                views: 1590,
+                favs: 360,
+                msgs: 610,
+                headline: 'Publicitária, bilíngue e apaixonada por moda e exposições de arte.',
+                bio: 'Elegante, discreta e ótima companhia para jantares de negócios ou viagens internacionais. Adoro aprender com pessoas experientes.',
+                expectations: 'Estabilidade, viagens e conexões de alto nível.',
+                avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=500&q=80',
+                photos: [
+                    'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=500&q=80'
+                ]
+            }
+        ];
+
+        // Conversas do Chat do Usuário
+        const userChats = {
+            1: [
+                { sender: 'them', text: 'Oi! Vi que você também gosta de viagens e gastronomia. Tudo bem?', time: '14:10' },
+                { sender: 'me', text: 'Olá Camila! Tudo ótimo por aqui. Adorei seu perfil, Floripa é incrível.', time: '14:15' },
+                { sender: 'them', text: 'Obrigada! Quando estiver por aqui podemos combinar um jantar em Jurerê.', time: '14:18' }
+            ],
+            4: [
+                { sender: 'them', text: 'Olá! Gostei muito da sua descrição. Você costuma vir para Curitiba?', time: 'Ontem' }
+            ]
+        };
+
+        // Logs de Auditoria para o Admin
+        const auditLogs = [
+            {
+                id: 101,
+                users: 'Marcos_SP (Gratuito) ↔ Juliana_RJ (Baby)',
+                suspectUser: 'Marcos_SP',
+                timestamp: 'Hoje, 13:42',
+                status: 'Pendente',
+                messages: [
+                    { from: 'Marcos_SP', text: 'Oi Juliana, meu plano aqui é gratuito e não consigo mandar foto. Me chama no whatsapp (11) 99882-0011.' },
+                    { from: 'Juliana_RJ', text: 'Prefiro conversar por aqui primeiro para manter a segurança.' }
+                ]
+            },
+            {
+                id: 102,
+                users: 'Fake_Luxo99 (Baby) ↔ Roberto_RJ (Daddy)',
+                suspectUser: 'Fake_Luxo99',
+                timestamp: 'Hoje, 12:15',
+                status: 'Pendente',
+                messages: [
+                    { from: 'Roberto_RJ', text: 'Podemos nos encontrar no sábado para um café no Leblon?' },
+                    { from: 'Fake_Luxo99', text: 'Sim, mas preciso que faça um pix adiantado de R$ 400 para o Uber e salão antes de irmos.' }
+                ]
+            },
+            {
+                id: 103,
+                users: 'Lucas_CWB (Daddy) ↔ Amanda_SC (Baby)',
+                suspectUser: 'Amanda_SC',
+                timestamp: 'Hoje, 10:05',
+                status: 'Pendente',
+                messages: [
+                    { from: 'Amanda_SC', text: 'Me segue lá no insta @amanda.oficial_sc que lá eu respondo mais rápido, ou passa seu telefone!' }
+                ]
+            }
+        ];
+
+        // Fila de Aprovação (Moderação)
+        let pendingApprovals = [
+            { id: 201, name: 'Bianca Rocha', age: 22, city: 'Porto Alegre, RS', category: 'Sugar Baby', photo: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=300&q=80' },
+            { id: 202, name: 'Eduardo Salles', age: 47, city: 'Belo Horizonte, MG', category: 'Sugar Daddy', photo: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=300&q=80' },
+            { id: 203, name: 'Fernanda Lima', age: 39, city: 'Brasília, DF', category: 'Sugar Mommy', photo: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=300&q=80' }
+        ];
+
+        // Denúncias (Moderação)
+        let moderationReports = [
+            { id: 301, reportedUser: 'Fake_Luxo99', reporter: 'Roberto_RJ', reason: 'Tentativa de golpe financeiro (pedindo PIX adiantado)', status: 'Aberta' },
+            { id: 302, reportedUser: 'Carlos_Mkt', reporter: 'Camila Duarte', reason: 'Perfil comercial / Spam divulgando links externos', status: 'Aberta' }
+        ];
+
+        const alertKeywords = ['whatsapp', 'pix', 'insta', 'telefone', 'adiantado'];
+
+        // ==================== UTILITÁRIOS (TOAST & FALLBACK) ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'border-emerald-500/40 bg-brand-card text-emerald-400',
+                warning: 'border-brand-orange/40 bg-brand-card text-brand-orange',
+                danger: 'border-red-500/40 bg-brand-card text-red-400',
+                info: 'border-zinc-700 bg-brand-card text-zinc-200'
+            };
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold fade-in ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i data-lucide="info" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function imgFallback(name) {
+            const initials = encodeURIComponent(name.split(' ').map(n => n[0]).join('').substring(0, 2));
+            return `https://placehold.co/400x500/18181B/FF6600?text=${initials}`;
+        }
+
+        // ==================== AUTENTICAÇÃO ====================
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('form-login');
+            const regForm = document.getElementById('form-register');
+            const btnLogin = document.getElementById('tab-btn-login');
+            const btnReg = document.getElementById('tab-btn-register');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                btnLogin.className = 'py-2 text-sm font-semibold rounded-lg bg-brand-card text-white shadow transition-all';
+                btnReg.className = 'py-2 text-sm font-medium rounded-lg text-zinc-400 hover:text-white transition-all';
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                btnReg.className = 'py-2 text-sm font-semibold rounded-lg bg-brand-card text-white shadow transition-all';
+                btnLogin.className = 'py-2 text-sm font-medium rounded-lg text-zinc-400 hover:text-white transition-all';
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            if (email === 'admin@deplay.com.br') {
+                enterApp('admin');
+            } else {
+                enterApp('user');
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            showToast(`Bem-vindo(a) ao DÊ PLAY, ${name}! Conta criada com sucesso.`, 'success');
+            enterApp('user');
+        }
+
+        function quickLogin(role) {
+            if (role === 'admin') {
+                document.getElementById('login-email').value = 'admin@deplay.com.br';
+                document.getElementById('login-password').value = 'admin';
+                enterApp('admin');
+            } else {
+                document.getElementById('login-email').value = 'usuario@deplay.com.br';
+                document.getElementById('login-password').value = '1234';
+                enterApp('user');
+            }
+        }
+
+        function enterApp(role) {
+            state.currentUserRole = role;
+            document.getElementById('view-auth').classList.add('hidden');
+
+            if (role === 'admin') {
+                document.getElementById('view-admin').classList.remove('hidden');
+                document.getElementById('view-user').classList.add('hidden');
+                switchAdminTab('overview');
+                initAdminChart();
+                renderAdminRankings();
+                renderAuditLogs();
+                renderModeration();
+                showToast('Acesso Administrativo autorizado.', 'info');
+            } else {
+                document.getElementById('view-user').classList.remove('hidden');
+                document.getElementById('view-admin').classList.add('hidden');
+                switchUserTab('explore');
+                renderProfiles();
+                renderChatList();
+                showToast('Login realizado com sucesso!', 'success');
+            }
+            lucide.createIcons();
+        }
+
+        function logout() {
+            state.currentUserRole = null;
+            document.getElementById('view-user').classList.add('hidden');
+            document.getElementById('view-admin').classList.add('hidden');
+            document.getElementById('view-auth').classList.remove('hidden');
+            showToast('Você saiu da sua conta.', 'info');
+        }
+
+        // ==================== VISÃO DO USUÁRIO (VITRINE, FAVORITOS E CHAT) ====================
+        function toggleUserPlan() {
+            state.userIsVip = !state.userIsVip;
+            const label = document.getElementById('user-plan-label');
+            const btn = document.getElementById('btn-user-plan');
+            if (state.userIsVip) {
+                label.textContent = 'PLANO VIP';
+                btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-orange/15 border border-brand-orange/40 text-brand-orange text-xs font-bold hover:bg-brand-orange/25 transition-all';
+                showToast('Plano alterado para VIP (Chat liberado).', 'success');
+            } else {
+                label.textContent = 'GRATUITO';
+                btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-bold hover:bg-zinc-700 transition-all';
+                showToast('Modo Gratuito ativado (Envio de mensagens restrito).', 'warning');
+            }
+        }
+
+        function switchUserTab(tab) {
+            state.currentUserTab = tab;
+            const exploreDiv = document.getElementById('user-tab-explore');
+            const msgDiv = document.getElementById('user-tab-messages');
+            const filtersBar = document.getElementById('explore-filters-bar');
+            const heading = document.getElementById('explore-heading');
+
+            // Reset estilos dos botões desktop
+            ['explore', 'messages', 'favorites'].forEach(t => {
+                const btn = document.getElementById(`nav-user-${t}`);
+                const mob = document.getElementById(`mob-user-${t}`);
+                if (t === tab) {
+                    btn.className = 'px-4 py-1.5 rounded-lg text-sm font-medium bg-brand-card text-white transition-all flex items-center gap-2';
+                    mob.className = 'flex-1 py-2.5 text-xs font-semibold text-brand-orange flex flex-col items-center gap-1';
+                } else {
+                    btn.className = 'px-4 py-1.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-white transition-all flex items-center gap-2';
+                    mob.className = 'flex-1 py-2.5 text-xs font-medium text-zinc-400 flex flex-col items-center gap-1';
+                }
+            });
+
+            if (tab === 'messages') {
+                exploreDiv.classList.add('hidden');
+                msgDiv.classList.remove('hidden');
+                renderChatList();
+                renderActiveChat();
+            } else {
+                msgDiv.classList.add('hidden');
+                exploreDiv.classList.remove('hidden');
+                if (tab === 'favorites') {
+                    filtersBar.classList.add('hidden');
+                    heading.textContent = 'Seus Perfis Favoritos';
+                } else {
+                    filtersBar.classList.remove('hidden');
+                    heading.textContent = 'Perfis em Destaque';
+                }
+                renderProfiles();
+            }
+            lucide.createIcons();
+        }
+
+        function toggleFavorite(id, event) {
+            if (event) event.stopPropagation();
+            const idx = state.favorites.indexOf(id);
+            if (idx > -1) {
+                state.favorites.splice(idx, 1);
+                showToast('Removido dos favoritos.', 'info');
+            } else {
+                state.favorites.push(id);
+                showToast('Perfil adicionado aos favoritos!', 'success');
+            }
+            renderProfiles();
+        }
+
+        function renderProfiles() {
+            const grid = document.getElementById('profiles-grid');
+            const search = document.getElementById('filter-search').value.toLowerCase();
+            const cat = document.getElementById('filter-category').value;
+            const onlyVerified = document.getElementById('filter-verified').checked;
+            const onlyOnline = document.getElementById('filter-online').checked;
+
+            document.getElementById('fav-count-badge').textContent = `(${state.favorites.length})`;
+
+            let filtered = profilesData.filter(p => {
+                if (state.currentUserTab === 'favorites' && !state.favorites.includes(p.id)) return false;
+                if (state.currentUserTab === 'explore') {
+                    if (search && !p.name.toLowerCase().includes(search) && !p.city.toLowerCase().includes(search)) return false;
+                    if (cat !== 'ALL' && p.category !== cat) return false;
+                    if (onlyVerified && !p.verified) return false;
+                    if (onlyOnline && !p.online) return false;
+                }
+                return true;
+            });
+
+            document.getElementById('profiles-count').textContent = `${filtered.length} perfil(is) encontrado(s)`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center bg-brand-surface border border-brand-border rounded-2xl">
+                        <i data-lucide="search-x" class="w-10 h-10 text-zinc-600 mx-auto mb-3"></i>
+                        <p class="text-sm text-zinc-400">Nenhum perfil encontrado com os filtros atuais.</p>
+                    </div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => {
+                const isFav = state.favorites.includes(p.id);
+                return `
+                <div class="bg-brand-surface border border-brand-border rounded-2xl overflow-hidden hover:border-brand-orange/50 transition-all group flex flex-col">
+                    <div class="relative h-64 overflow-hidden bg-brand-card cursor-pointer" onclick="openProfileModal(${p.id})">
+                        <img src="${p.avatar}" alt="${p.name}" onerror="this.src='${imgFallback(p.name)}'"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent"></div>
+                        
+                        <!-- Tags Superiores -->
+                        <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                            <span class="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-[11px] font-bold text-brand-orange border border-brand-orange/30">
+                                ${p.category}
+                            </span>
+                            ${p.online ? `<span class="px-2 py-1 rounded-lg bg-emerald-500/20 backdrop-blur-md text-[10px] font-semibold text-emerald-400 border border-emerald-500/30 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Online</span>` : ''}
+                        </div>
+
+                        <!-- Botão Favoritar -->
+                        <button onclick="toggleFavorite(${p.id}, event)" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center hover:bg-brand-orange transition-colors">
+                            <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'text-brand-orange fill-brand-orange hover:text-white hover:fill-white' : 'text-white'}"></i>
+                        </button>
+
+                        <!-- Nome e Cidade -->
+                        <div class="absolute bottom-3 left-3 right-3">
+                            <div class="flex items-center gap-1.5">
+                                <h3 class="text-base font-bold text-white truncate">${p.name}, ${p.age}</h3>
+                                ${p.verified ? `<i data-lucide="badge-check" class="w-4 h-4 text-brand-orange shrink-0" title="Perfil Verificado"></i>` : ''}
+                            </div>
+                            <p class="text-xs text-zinc-300 flex items-center gap-1 mt-0.5">
+                                <i data-lucide="map-pin" class="w-3 h-3 text-zinc-400"></i> ${p.city}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                        <p class="text-xs text-zinc-400 line-clamp-2 leading-relaxed">"${p.headline}"</p>
+                        <button onclick="openProfileModal(${p.id})" class="w-full py-2 rounded-xl bg-brand-card hover:bg-brand-orange text-zinc-200 hover:text-white border border-brand-border hover:border-brand-orange text-xs font-semibold transition-all">
+                            Ver Perfil Completo
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openProfileModal(id) {
+            const p = profilesData.find(x => x.id === id);
+            if (!p) return;
+            const modal = document.getElementById('profile-modal');
+            const content = document.getElementById('profile-modal-content');
+
+            content.innerHTML = `
+                <div class="relative h-64 sm:h-72 bg-brand-card">
+                    <img src="${p.avatar}" alt="${p.name}" onerror="this.src='${imgFallback(p.name)}'" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-brand-surface via-black/30 to-transparent"></div>
+                    <div class="absolute bottom-4 left-6 right-6">
+                        <span class="px-2.5 py-1 rounded-lg bg-brand-orange text-white text-xs font-bold">${p.category}</span>
+                        <h2 class="text-2xl font-extrabold text-white mt-2 flex items-center gap-2">
+                            ${p.name}, ${p.age}
+                            ${p.verified ? `<i data-lucide="badge-check" class="w-5 h-5 text-brand-orange"></i>` : ''}
+                        </h2>
+                        <p class="text-sm text-zinc-300 flex items-center gap-1.5 mt-0.5"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${p.city}</p>
+                    </div>
+                </div>
+                <div class="p-6 space-y-5">
+                    <div>
+                        <h4 class="text-xs uppercase tracking-wider text-zinc-500 font-bold mb-1.5">Sobre</h4>
+                        <p class="text-sm text-zinc-300 leading-relaxed">${p.bio}</p>
+                    </div>
+                    <div class="bg-brand-black border border-brand-border rounded-xl p-4">
+                        <h4 class="text-xs uppercase tracking-wider text-brand-orange font-bold mb-1.5 flex items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Expectativas & Estilo de Vida
+                        </h4>
+                        <p class="text-sm text-zinc-300">${p.expectations}</p>
+                    </div>
+                    <div>
+                        <h4 class="text-xs uppercase tracking-wider text-zinc-500 font-bold mb-2">Álbum Privado</h4>
+                        <div class="p-4 rounded-xl bg-brand-black/80 border border-dashed border-brand-border flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-lg bg-brand-card flex items-center justify-center text-zinc-400">
+                                    <i data-lucide="lock" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-white">4 fotos privadas protegidas</p>
+                                    <p class="text-[11px] text-zinc-500">Solicite acesso durante a conversa.</p>
+                                </div>
+                            </div>
+                            <button onclick="showToast('Solicitação de álbum privado enviada para ${p.name}!', 'info')" class="px-3 py-1.5 rounded-lg bg-brand-card hover:bg-zinc-800 border border-brand-border text-xs font-semibold text-zinc-300">
+                                Solicitar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex gap-3 pt-2">
+                        <button onclick="startChatWith(${p.id})" class="flex-1 bg-brand-orange hover:bg-brand-orangeHover text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand-orange/20">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i> Iniciar Conversa
+                        </button>
+                    </div>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeProfileModal() {
+            const modal = document.getElementById('profile-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function startChatWith(id) {
+            closeProfileModal();
+            if (!userChats[id]) {
+                userChats[id] = [];
+            }
+            state.activeChatUserId = id;
+            switchUserTab('messages');
+        }
+
+        function renderChatList() {
+            const list = document.getElementById('chat-conversations-list');
+            const chatIds = Object.keys(userChats).map(Number);
+
+            list.innerHTML = chatIds.map(id => {
+                const p = profilesData.find(x => x.id === id);
+                if (!p) return '';
+                const msgs = userChats[id];
+                const lastMsg = msgs.length ? msgs[msgs.length - 1].text : 'Inicie uma conversa...';
+                const active = state.activeChatUserId === id;
+                return `
+                <div onclick="selectChat(${id})" class="p-3.5 flex items-center gap-3 cursor-pointer transition-colors ${active ? 'bg-brand-orange/10 border-l-2 border-brand-orange' : 'hover:bg-brand-card/60'}">
+                    <img src="${p.avatar}" onerror="this.src='${imgFallback(p.name)}'" class="w-11 h-11 rounded-full object-cover shrink-0">
+                    <div class="overflow-hidden flex-1">
+                        <div class="flex items-center justify-between">
+                            <p class="text-sm font-bold text-white truncate">${p.name}</p>
+                            <span class="text-[10px] text-zinc-500">${msgs.length ? msgs[msgs.length - 1].time : ''}</span>
+                        </div>
+                        <p class="text-xs text-zinc-400 truncate mt-0.5">${lastMsg}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function selectChat(id) {
+            state.activeChatUserId = id;
+            renderChatList();
+            renderActiveChat();
+        }
+
+        function renderActiveChat() {
+            const p = profilesData.find(x => x.id === state.activeChatUserId);
+            if (!p) return;
+
+            document.getElementById('chat-active-header').innerHTML = `
+                <div class="flex items-center gap-3">
+                    <img src="${p.avatar}" onerror="this.src='${imgFallback(p.name)}'" class="w-10 h-10 rounded-full object-cover">
+                    <div>
+                        <p class="text-sm font-bold text-white flex items-center gap-1.5">${p.name} ${p.verified ? `<i data-lucide="badge-check" class="w-3.5 h-3.5 text-brand-orange"></i>` : ''}</p>
+                        <p class="text-[11px] text-zinc-400">${p.city} • ${p.category}</p>
+                    </div>
+                </div>
+                <button onclick="openProfileModal(${p.id})" class="text-xs font-semibold text-brand-orange hover:underline">Ver Perfil</button>
+            `;
+
+            const area = document.getElementById('chat-messages-area');
+            const msgs = userChats[p.id] || [];
+            if (msgs.length === 0) {
+                area.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-zinc-500">Envie a primeira mensagem para ${p.name}!</div>`;
+            } else {
+                area.innerHTML = msgs.map(m => `
+                    <div class="flex ${m.sender === 'me' ? 'justify-end' : 'justify-start'}">
+                        <div class="max-w-[75%] px-4 py-2.5 rounded-2xl text-sm ${m.sender === 'me' ? 'bg-brand-orange text-white rounded-br-sm' : 'bg-brand-card border border-brand-border text-zinc-200 rounded-bl-sm'}">
+                            <p>${m.text}</p>
+                            <span class="block text-[10px] mt-1 ${m.sender === 'me' ? 'text-orange-100/80 text-right' : 'text-zinc-500'}">${m.time}</span>
+                        </div>
+                    </div>
+                `).join('');
+                area.scrollTop = area.scrollHeight;
+            }
+            lucide.createIcons();
+        }
+
+        function sendChatMessage(e) {
+            e.preventDefault();
+            if (!state.userIsVip) {
+                showToast('Recurso exclusivo VIP! Clique em "GRATUITO" no topo para testar o modo VIP.', 'warning');
+                return;
+            }
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const now = new Date();
+            const time = now.toTimeString().slice(0, 5);
+            userChats[state.activeChatUserId].push({ sender: 'me', text, time });
+            input.value = '';
+            renderActiveChat();
+            renderChatList();
+        }
+
+        // ==================== PAINEL ADMINISTRATIVO ====================
+        function switchAdminTab(tab) {
+            ['overview', 'popularity', 'audit', 'moderation'].forEach(t => {
+                document.getElementById(`admin-tab-${t}`).classList.add('hidden');
+                const nav = document.getElementById(`admin-nav-${t}`);
+                nav.className = 'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-brand-card whitespace-nowrap transition-all';
+            });
+            document.getElementById(`admin-tab-${tab}`).classList.remove('hidden');
+            document.getElementById(`admin-nav-${tab}`).className = 'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-brand-orange/15 text-brand-orange whitespace-nowrap transition-all';
+            lucide.createIcons();
+        }
+
+        function initAdminChart() {
+            const ctx = document.getElementById('adminGrowthChart');
+            if (!ctx) return;
+            if (state.growthChartInstance) {
+                state.growthChartInstance.destroy();
+            }
+            state.growthChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+                    datasets: [
+                        {
+                            label: 'Faturamento (R$ mil)',
+                            data: [78, 92, 105, 118, 129, 147.6],
+                            borderColor: '#FF6600',
+                            backgroundColor: 'rgba(255, 102, 0, 0.12)',
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.35
+                        },
+                        {
+                            label: 'Novos Usuários (centenas)',
+                            data: [3.2, 3.8, 4.1, 4.9, 5.4, 6.1],
+                            borderColor: '#A1A1AA',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.35
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#D4D4D8', font: { family: 'Inter', size: 12 } } }
+                    },
+                    scales: {
+                        x: { grid: { color: '#27272A' }, ticks: { color: '#A1A1AA' } },
+                        y: { grid: { color: '#27272A' }, ticks: { color: '#A1A1AA' } }
+                    }
+                }
+            });
+        }
+
+        function renderAdminRankings() {
+            const byViews = [...profilesData].sort((a, b) => b.views - a.views).slice(0, 4);
+            const byFavs = [...profilesData].sort((a, b) => b.favs - a.favs).slice(0, 4);
+            const byMsgs = [...profilesData].sort((a, b) => b.msgs - a.msgs).slice(0, 4);
+
+            const renderList = (arr, key, suffix) => arr.map((p, i) => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-brand-black border border-brand-border/60">
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <span class="text-xs font-extrabold ${i === 0 ? 'text-brand-orange' : 'text-zinc-500'} w-4">#${i + 1}</span>
+                        <img src="${p.avatar}" onerror="this.src='${imgFallback(p.name)}'" class="w-8 h-8 rounded-full object-cover">
+                        <div class="overflow-hidden">
+                            <p class="text-xs font-bold text-white truncate">${p.name}</p>
+                            <p class="text-[10px] text-zinc-500">${p.category}</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold text-zinc-200 shrink-0">${p[key]} <span class="text-[10px] font-normal text-zinc-500">${suffix}</span></span>
+                </div>
+            `).join('');
+
+            document.getElementById('rank-views').innerHTML = renderList(byViews, 'views', 'views');
+            document.getElementById('rank-favorites').innerHTML = renderList(byFavs, 'favs', 'favs');
+            document.getElementById('rank-messages').innerHTML = renderList(byMsgs, 'msgs', 'msgs');
+        }
+
+        function setAuditFilter(term) {
+            document.getElementById('audit-search').value = term;
+            renderAuditLogs();
+        }
+
+        function highlightAlerts(text) {
+            let result = text;
+            alertKeywords.forEach(kw => {
+                const regex = new RegExp(`(${kw})`, 'gi');
+                result = result.replace(regex, `<span class="px-1.5 py-0.5 rounded bg-brand-orange/25 text-brand-orange font-bold border border-brand-orange/40">$1</span>`);
+            });
+            return result;
+        }
+
+        function renderAuditLogs() {
+            const query = document.getElementById('audit-search').value.toLowerCase();
+            const container = document.getElementById('audit-logs-container');
+
+            const filtered = auditLogs.filter(log => {
+                if (!query) return true;
+                const inUsers = log.users.toLowerCase().includes(query);
+                const inMsgs = log.messages.some(m => m.text.toLowerCase().includes(query));
+                return inUsers || inMsgs;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="p-8 text-center bg-brand-surface border border-brand-border rounded-2xl text-sm text-zinc-500">Nenhuma conversa encontrada para o filtro informado.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(log => `
+                <div class="bg-brand-surface border border-brand-border rounded-2xl p-5 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-brand-border">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-bold text-white">${log.users}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${log.status === 'Pendente' ? 'bg-amber-500/15 text-amber-400' : 'bg-zinc-800 text-zinc-400'}">${log.status}</span>
+                            </div>
+                            <p class="text-xs text-zinc-500 mt-0.5">${log.timestamp} • Alvo em análise: <strong class="text-zinc-300">${log.suspectUser}</strong></p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="auditAction(${log.id}, 'Advertido')" class="px-3 py-1.5 rounded-xl bg-brand-orange/15 hover:bg-brand-orange/25 border border-brand-orange/30 text-brand-orange text-xs font-semibold transition-colors">
+                                Advertir Usuário
+                            </button>
+                            <button onclick="auditAction(${log.id}, 'Banido')" class="px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 text-xs font-semibold transition-colors">
+                                Banir Conta
+                            </button>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        ${log.messages.map(m => {
+                            const hasAlert = alertKeywords.some(kw => m.text.toLowerCase().includes(kw));
+                            return `
+                            <div class="p-3 rounded-xl text-xs leading-relaxed ${hasAlert ? 'bg-red-950/30 border border-red-500/30 text-zinc-200' : 'bg-brand-black border border-brand-border text-zinc-400'}">
+                                <strong class="text-white">${m.from}:</strong> ${highlightAlerts(m.text)}
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function auditAction(logId, action) {
+            const log = auditLogs.find(l => l.id === logId);
+            if (!log) return;
+            log.status = action;
+            renderAuditLogs();
+            showToast(`Usuário ${log.suspectUser} marcado como: ${action}.`, action === 'Banido' ? 'danger' : 'warning');
+        }
+
+        function renderModeration() {
+            const badgeCount = pendingApprovals.length + moderationReports.filter(r => r.status === 'Aberta').length;
+            document.getElementById('admin-mod-badge').textContent = badgeCount;
+
+            // Fila de Aprovação
+            const appList = document.getElementById('mod-approvals-list');
+            if (pendingApprovals.length === 0) {
+                appList.innerHTML = `<p class="col-span-full text-xs text-zinc-500 py-4 text-center">Nenhum perfil pendente de aprovação.</p>`;
+            } else {
+                appList.innerHTML = pendingApprovals.map(item => `
+                    <div class="bg-brand-black border border-brand-border rounded-xl p-4 flex flex-col justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <img src="${item.photo}" onerror="this.src='${imgFallback(item.name)}'" class="w-12 h-12 rounded-xl object-cover">
+                            <div>
+                                <p class="text-sm font-bold text-white">${item.name}, ${item.age}</p>
+                                <p class="text-xs text-zinc-400">${item.city}</p>
+                                <span class="inline-block mt-1 px-2 py-0.5 rounded bg-brand-orange/15 text-brand-orange text-[10px] font-bold">${item.category}</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="handleApproval(${item.id}, true)" class="py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">Aprovar</button>
+                            <button onclick="handleApproval(${item.id}, false)" class="py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 text-xs font-semibold">Rejeitar</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Denúncias
+            const repList = document.getElementById('mod-reports-list');
+            repList.innerHTML = moderationReports.map(r => `
+                <div class="bg-brand-black border border-brand-border rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold text-white">${r.reportedUser}</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${r.status === 'Aberta' ? 'bg-red-500/15 text-red-400' : 'bg-zinc-800 text-zinc-400'}">${r.status}</span>
+                        </div>
+                        <p class="text-xs text-zinc-300 mt-1">Motivo: ${r.reason}</p>
+                        <p class="text-[11px] text-zinc-500 mt-0.5">Denunciado por: ${r.reporter}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="handleReport(${r.id}, 'Suspenso')" class="px-3 py-1.5 rounded-lg bg-brand-orange/15 hover:bg-brand-orange/25 text-brand-orange text-xs font-semibold">Suspender</button>
+                        <button onclick="handleReport(${r.id}, 'Banido')" class="px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-semibold">Banir</button>
+                        <button onclick="handleReport(${r.id}, 'Ignorada')" class="px-3 py-1.5 rounded-lg bg-brand-card hover:bg-zinc-800 text-zinc-400 text-xs font-semibold">Ignorar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function handleApproval(id, approved) {
+            const item = pendingApprovals.find(p => p.id === id);
+            pendingApprovals = pendingApprovals.filter(p => p.id !== id);
+            renderModeration();
+            showToast(approved ? `Perfil de ${item.name} aprovado e publicado!` : `Perfil de ${item.name} rejeitado.`, approved ? 'success' : 'warning');
+        }
+
+        function handleReport(id, newStatus) {
+            const rep = moderationReports.find(r => r.id === id);
+            if (rep) {
+                rep.status = newStatus;
+                renderModeration();
+                showToast(`Denúncia contra ${rep.reportedUser} atualizada para: ${newStatus}.`, newStatus === 'Banido' ? 'danger' : 'info');
+            }
+        }
+
+        // Inicialização dos ícones ao carregar a página
+        window.onload = function () {
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
