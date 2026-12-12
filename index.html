@@ -53,8 +53,8 @@
     <section id="view-auth" class="min-h-screen flex flex-col justify-between p-4 sm:p-8 relative overflow-hidden">
         <!-- FUNDO ROTATIVO -->
         <div id="auth-bg-layer" class="absolute inset-0 bg-cover bg-center lg:bg-[72%_center] transition-opacity duration-1000 opacity-100 pointer-events-none"></div>
-        <div class="hidden lg:block absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-black/75 pointer-events-none"></div>
-        <div class="lg:hidden absolute inset-0 bg-gradient-to-b from-black/70 via-black/25 to-black/85 pointer-events-none"></div>
+        <div class="hidden lg:block absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/80 pointer-events-none"></div>
+        <div class="lg:hidden absolute inset-0 bg-gradient-to-b from-black/70 via-black/25 to-black/90 pointer-events-none"></div>
         <div class="hidden lg:block absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/55 pointer-events-none"></div>
 
         <!-- TOPO MOBILE: APENAS LOGO -->
@@ -70,7 +70,7 @@
             </p>
         </div>
 
-        <!-- GRADE DESKTOP: CARD À ESQUERDA, FILOSOFIA À DIREITA -->
+        <!-- GRADE DESKTOP: CARD À ESQUERDA, FILOSOFIA COMPLETA À DIREITA -->
         <div class="hidden lg:grid max-w-6xl w-full mx-auto grid-cols-12 gap-8 items-center relative z-10 my-auto py-4">
             <!-- CARD LOGIN / CADASTRO (DESKTOP) -->
             <div id="desktop-auth-card" class="col-span-5 w-full max-w-md bg-brand-surface/85 backdrop-blur-md border border-brand-border/80 rounded-2xl p-7 shadow-2xl fade-in">
@@ -192,22 +192,59 @@
                 </form>
             </div>
 
-            <!-- RESUMO DA FILOSOFIA NO LADO OPOSTO (DESKTOP) -->
-            <div class="col-span-7 max-w-xl pl-8 text-left fade-in">
-                <span class="inline-block text-[11px] uppercase tracking-[0.2em] font-bold text-brand-orange mb-2">
-                    A Filosofia DÊ PLAY
-                </span>
-                <h1 class="text-4xl font-extrabold text-white leading-tight drop-shadow">
-                    Companhia, estilo de vida e acordos claros — sem rótulos.
-                </h1>
-                <p class="text-base text-zinc-200/90 mt-3 leading-relaxed drop-shadow">
-                    Relações modernas não precisam de roteiros engessados. Aqui, afinidade, generosidade e apoio mútuo são combinados com naturalidade, respeito e discrição.
-                </p>
+            <!-- FILOSOFIA COMPLETA NO LADO OPOSTO (DESKTOP) -->
+            <div class="col-span-7 pl-6 text-left fade-in space-y-4">
+                <div>
+                    <span class="inline-block text-[11px] uppercase tracking-[0.2em] font-bold text-brand-orange mb-1.5">
+                        A Filosofia DÊ PLAY
+                    </span>
+                    <h1 class="text-3xl xl:text-4xl font-extrabold text-white leading-tight drop-shadow">
+                        Companhia, estilo de vida e acordos claros — sem rótulos.
+                    </h1>
+                </div>
+
+                <!-- 3 PILARES -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-black/45 backdrop-blur-sm border border-white/10 rounded-xl p-3">
+                        <p class="text-xs font-bold text-brand-orange mb-1">1. Sem rótulos</p>
+                        <p class="text-[11px] text-zinc-200 leading-relaxed">Cada pessoa define o próprio estilo, ritmo e intenção — sem caixas prontas nem julgamentos.</p>
+                    </div>
+                    <div class="bg-black/45 backdrop-blur-sm border border-white/10 rounded-xl p-3">
+                        <p class="text-xs font-bold text-brand-orange mb-1">2. Acordos claros</p>
+                        <p class="text-[11px] text-zinc-200 leading-relaxed">Companhia, experiências, viagens e apoio mútuo definidos com transparência e respeito desde o início.</p>
+                    </div>
+                    <div class="bg-black/45 backdrop-blur-sm border border-white/10 rounded-xl p-3">
+                        <p class="text-xs font-bold text-brand-orange mb-1">3. Discrição e liberdade</p>
+                        <p class="text-[11px] text-zinc-200 leading-relaxed">Privacidade preservada e autonomia total para escolher com quem dar play.</p>
+                    </div>
+                </div>
+
+                <!-- TEXTO MAIOR -->
+                <div class="space-y-2.5 text-sm text-zinc-200/95 leading-relaxed drop-shadow">
+                    <p>
+                        Vivemos conectados o tempo todo, mas a convivência real tem perdido espaço para a pressa das telas. O <strong class="text-white">DÊ PLAY</strong> nasce para resgatar a beleza de viver bem acompanhado: o prazer de uma conversa sem pressa, um bom jantar, uma viagem inesquecível, um evento, uma festa ou simplesmente a leveza de dar e receber atenção de verdade.
+                    </p>
+                    <p>
+                        Aqui, liberdade de escolha caminha junto com caráter e confiança. A palavra dada tem valor, e a honestidade sustenta cada vínculo. É sobre construir uma parceria genuína — ter alguém com quem contar tanto para celebrar os bons momentos quanto para oferecer apoio pontual ou suporte nos imprevistos do dia a dia, com a satisfação de saber que o outro também pode contar com você.
+                    </p>
+                    <p class="text-zinc-300 italic">
+                        Tudo isso com reciprocidade, segurança e discrição sempre que necessário — porque o que é bom não precisa ser divulgado.
+                    </p>
+                </div>
             </div>
         </div>
 
-        <!-- RODAPÉ MOBILE: APENAS 2 LINKS (LOGIN E NOSSA FILOSOFIA) -->
-        <div class="lg:hidden flex flex-col items-center gap-3 pb-2 relative z-10 fade-in">
+        <!-- METADE INFERIOR MOBILE: RESUMO SOBRE AS FOTOS + 2 BOTÕES (LOGIN E NOSSA FILOSOFIA) -->
+        <div class="lg:hidden flex flex-col items-center gap-4 pb-2 relative z-10 fade-in mt-auto">
+            <div class="max-w-sm text-center px-2">
+                <h2 class="text-lg font-extrabold text-white leading-snug drop-shadow">
+                    Companhia, estilo de vida e acordos claros — sem rótulos.
+                </h2>
+                <p class="text-xs text-zinc-200/95 mt-1.5 leading-relaxed drop-shadow">
+                    Relações modernas entre adultos não precisam de roteiros engessados. Aqui, afinidade, generosidade, viagens e apoio mútuo são definidos com naturalidade, respeito e discrição.
+                </p>
+            </div>
+
             <div class="grid grid-cols-2 gap-3 w-full max-w-sm">
                 <button type="button" onclick="openMobileAuthModal()"
                     class="py-3 px-4 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-semibold text-sm shadow-lg shadow-brand-orange/30 flex items-center justify-center gap-2">
@@ -233,21 +270,49 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL MOBILE: NOSSA FILOSOFIA ==================== -->
+    <!-- ==================== MODAL MOBILE: NOSSA FILOSOFIA (3 PILARES + TEXTO MAIOR) ==================== -->
     <div id="philosophy-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="bg-brand-surface border border-brand-border rounded-2xl max-w-md w-full shadow-2xl fade-in p-6 relative">
+        <div class="bg-brand-surface border border-brand-border rounded-2xl max-w-md w-full max-h-[88vh] overflow-y-auto shadow-2xl fade-in p-6 relative space-y-4">
             <button type="button" onclick="closePhilosophyModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-brand-card hover:bg-brand-orange text-white flex items-center justify-center transition-colors">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
-            <span class="inline-block text-[11px] uppercase tracking-[0.2em] font-bold text-brand-orange mb-1.5">
-                A Filosofia DÊ PLAY
-            </span>
-            <h3 class="text-xl font-extrabold text-white leading-snug mb-3">
-                Companhia, estilo de vida e acordos claros — sem rótulos.
-            </h3>
-            <p class="text-sm text-zinc-300 leading-relaxed mb-5">
-                Relações modernas não precisam de roteiros engessados. Aqui, afinidade, generosidade e apoio mútuo são combinados com naturalidade, respeito e discrição.
-            </p>
+
+            <div>
+                <span class="inline-block text-[11px] uppercase tracking-[0.2em] font-bold text-brand-orange mb-1">
+                    Nossa Filosofia
+                </span>
+                <h3 class="text-xl font-extrabold text-white leading-snug">
+                    Os 3 pilares do DÊ PLAY
+                </h3>
+            </div>
+
+            <div class="space-y-2.5">
+                <div class="bg-brand-black border border-brand-border rounded-xl p-3">
+                    <p class="text-xs font-bold text-brand-orange mb-0.5">1. Sem rótulos</p>
+                    <p class="text-xs text-zinc-300 leading-relaxed">Cada pessoa define o próprio estilo, ritmo e intenção — sem caixas prontas nem julgamentos.</p>
+                </div>
+                <div class="bg-brand-black border border-brand-border rounded-xl p-3">
+                    <p class="text-xs font-bold text-brand-orange mb-0.5">2. Acordos claros</p>
+                    <p class="text-xs text-zinc-300 leading-relaxed">Companhia, experiências, viagens e apoio mútuo definidos com transparência e respeito desde o início.</p>
+                </div>
+                <div class="bg-brand-black border border-brand-border rounded-xl p-3">
+                    <p class="text-xs font-bold text-brand-orange mb-0.5">3. Discrição e liberdade</p>
+                    <p class="text-xs text-zinc-300 leading-relaxed">Privacidade preservada e autonomia total para escolher com quem dar play.</p>
+                </div>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                <p>
+                    Vivemos conectados o tempo todo, mas a convivência real tem perdido espaço para a pressa das telas. O <strong class="text-white">DÊ PLAY</strong> nasce para resgatar a beleza de viver bem acompanhado: o prazer de uma conversa sem pressa, um bom jantar, uma viagem inesquecível, um evento, uma festa ou simplesmente a leveza de dar e receber atenção de verdade.
+                </p>
+                <p>
+                    Aqui, liberdade de escolha caminha junto com caráter e confiança. A palavra dada tem valor, e a honestidade sustenta cada vínculo. É sobre construir uma parceria genuína — ter alguém com quem contar tanto para celebrar os bons momentos quanto para oferecer apoio pontual ou suporte nos imprevistos do dia a dia, com a satisfação de saber que o outro também pode contar com você.
+                </p>
+                <p class="text-zinc-400 italic">
+                    Tudo isso com reciprocidade, segurança e discrição sempre que necessário — porque o que é bom não precisa ser divulgado.
+                </p>
+            </div>
+
             <button type="button" onclick="closePhilosophyModal(); openMobileAuthModal();"
                 class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-semibold py-2.5 rounded-xl transition-all">
                 Fazer Login ou Criar Conta
