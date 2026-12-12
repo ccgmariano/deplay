@@ -2170,6 +2170,9 @@
             const content = input.value.trim();
             if (!content) return;
 
+            const partner = state.allProfiles.find(x => x.id === state.activeChatUserId);
+if (window.DePlayPayments && !DePlayPayments.validateBeforeSend(state.myProfile, partner, content)) return;
+
             input.value = '';
             const { error } = await db.from('messages').insert({
                 sender_id: state.myProfile.id,
@@ -2182,6 +2185,11 @@
         async function sendChatPhoto(event) {
             const file = event.target.files[0];
             if (!file || !state.activeChatUserId) return;
+            const partner = state.allProfiles.find(x => x.id === state.activeChatUserId);
+if (window.DePlayPayments && !DePlayPayments.validateBeforeSend(state.myProfile, partner, '')) {
+    event.target.value = '';
+    return;
+}
             try {
                 showToast('Otimizando e enviando foto...', 'info');
                 const url = await uploadFileToR2(file);
@@ -2242,5 +2250,6 @@
             }
         };
     </script>
+  <script src="payments.js"></script>  
 </body>
 </html>
