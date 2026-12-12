@@ -429,22 +429,33 @@
                 <div id="profiles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
             </div>
 
-            <!-- MENSAGENS (CHAT RESPONSIVO) -->
+            <!-- MENSAGENS (CHAT RESPONSIVO COM ROLAGEM CORRIGIDA E BARRA DE ASSINATURA) -->
             <div id="user-tab-messages" class="hidden fade-in">
                 <div class="bg-brand-surface border border-brand-border rounded-2xl overflow-hidden flex md:grid md:grid-cols-12 h-[calc(100dvh-145px)] md:h-[calc(100vh-140px)] min-h-[460px]">
-                    <div id="chat-list-panel" class="w-full md:col-span-4 md:border-r border-brand-border flex flex-col bg-brand-black/40 h-full">
+                    <div id="chat-list-panel" class="w-full md:col-span-4 md:border-r border-brand-border flex flex-col bg-brand-black/40 h-full min-h-0 overflow-hidden">
                         <div class="p-4 border-b border-brand-border shrink-0">
                             <h3 class="font-bold text-white text-sm">Suas Conversas</h3>
                         </div>
-                        <div id="chat-conversations-list" class="flex-1 overflow-y-auto divide-y divide-brand-border/50"></div>
+                        <div id="chat-conversations-list" class="flex-1 min-h-0 overflow-y-auto divide-y divide-brand-border/50"></div>
                     </div>
 
-                    <div id="chat-window-panel" class="hidden md:flex w-full md:col-span-8 flex-col bg-brand-surface h-full">
+                    <div id="chat-window-panel" class="hidden md:flex w-full md:col-span-8 flex-col bg-brand-surface h-full min-h-0 overflow-hidden">
                         <div id="chat-active-header" class="p-3.5 sm:p-4 border-b border-brand-border flex items-center justify-between bg-brand-card/50 shrink-0 min-h-[64px]">
                             <span class="text-xs text-zinc-500">Selecione uma conversa</span>
                         </div>
-                        <div id="chat-messages-area" class="flex-1 p-4 overflow-y-auto space-y-3"></div>
-                        <form onsubmit="sendChatMessage(event)" class="p-3 border-t border-brand-border bg-brand-black/80 flex items-center gap-2 shrink-0">
+                        <div id="chat-messages-area" class="flex-1 min-h-0 p-4 overflow-y-auto space-y-3"></div>
+
+                        <!-- BARRA PARA QUEM NÃO TEM ASSINATURA -->
+                        <div id="chat-paywall-bar" class="hidden p-3 border-t border-brand-border bg-brand-black/90 flex items-center justify-between gap-3 shrink-0">
+                            <span class="text-xs text-zinc-300">Assine para responder mensagens e enviar fotos.</span>
+                            <button type="button" onclick="DePlayPayments.openModal()"
+                                class="px-3.5 py-2 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white text-xs font-semibold shrink-0 transition-all">
+                                Assinar agora (R$ 19,90)
+                            </button>
+                        </div>
+
+                        <!-- FORMULÁRIO DE ENVIO -->
+                        <form id="chat-form" onsubmit="sendChatMessage(event)" class="p-3 border-t border-brand-border bg-brand-black/80 flex items-center gap-2 shrink-0">
                             <input type="file" id="chat-photo-input" accept="image/*" class="hidden" onchange="sendChatPhoto(event)">
                             <button type="button" onclick="document.getElementById('chat-photo-input').click()" title="Enviar foto"
                                 class="p-2.5 rounded-xl bg-brand-card hover:bg-zinc-800 border border-brand-border text-zinc-400 hover:text-brand-orange transition-colors shrink-0">
@@ -1108,6 +1119,7 @@
             filterCoords: null,
             selectedEditTags: []
         };
+        window.state = state;
 
         // ==================== COMPRESSÃO DE IMAGEM (WEBP) + R2 ====================
         function compressImageToWebP(file, maxSize = 1080, quality = 0.8) {
@@ -1883,7 +1895,6 @@
             document.getElementById('edit-bio').value = p.bio || '';
             document.getElementById('edit-expectations').value = p.expectations || '';
 
-            // Campos estendidos
             document.getElementById('edit-height').value = p.height || '';
             document.getElementById('edit-body-type').value = p.body_type || '';
             document.getElementById('edit-personal-style').value = p.personal_style || '';
@@ -2158,8 +2169,12 @@
                         </div>
                     </div>`;
                 }).join('');
-                area.scrollTop = area.scrollHeight;
+                requestAnimationFrame(() => { area.scrollTop = area.scrollHeight; });
             }
+
+            const canSend = !window.DePlayPayments || DePlayPayments.canSendMessage(state.myProfile);
+            document.getElementById('chat-form').classList.toggle('hidden', !canSend);
+            document.getElementById('chat-paywall-bar').classList.toggle('hidden', canSend);
             lucide.createIcons();
         }
 
@@ -2171,7 +2186,7 @@
             if (!content) return;
 
             const partner = state.allProfiles.find(x => x.id === state.activeChatUserId);
-if (window.DePlayPayments && !DePlayPayments.validateBeforeSend(state.myProfile, partner, content)) return;
+            if (window.DePlayPayments && !DePlayPayments.validateBeforeSend(state.myProfile, partner, content)) return;
 
             input.value = '';
             const { error } = await db.from('messages').insert({
@@ -2179,17 +2194,22 @@ if (window.DePlayPayments && !DePlayPayments.validateBeforeSend(state.myProfile,
                 receiver_id: state.activeChatUserId,
                 content
             });
-            if (error) showToast(error.message, 'danger');
+            if (error) {
+                showToast(error.message, 'danger');
+                if (error.message.includes('Assinatura') && window.DePlayPayments) DePlayPayments.openModal();
+            }
         }
 
         async function sendChatPhoto(event) {
             const file = event.target.files[0];
             if (!file || !state.activeChatUserId) return;
+
             const partner = state.allProfiles.find(x => x.id === state.activeChatUserId);
-if (window.DePlayPayments && !DePlayPayments.validateBeforeSend(state.myProfile, partner, '')) {
-    event.target.value = '';
-    return;
-}
+            if (window.DePlayPayments && !DePlayPayments.validateBeforeSend(state.myProfile, partner, '')) {
+                event.target.value = '';
+                return;
+            }
+
             try {
                 showToast('Otimizando e enviando foto...', 'info');
                 const url = await uploadFileToR2(file);
@@ -2250,6 +2270,6 @@ if (window.DePlayPayments && !DePlayPayments.validateBeforeSend(state.myProfile,
             }
         };
     </script>
-  <script src="payments.js"></script>  
+    <script src="payments.js"></script>
 </body>
 </html>
