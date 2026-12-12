@@ -472,15 +472,17 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: EDITAR MEU PERFIL + GALERIA (ATÉ 10 FOTOS) ==================== -->
+    <!-- ==================== MODAL: EDITAR MEU PERFIL (VERSÃO ESTENDIDA + GALERIA) ==================== -->
     <div id="edit-profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="bg-brand-surface border border-brand-border rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl fade-in p-6 relative">
+        <div class="bg-brand-surface border border-brand-border rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl fade-in p-6 relative">
             <button onclick="closeEditProfileModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-brand-card hover:bg-brand-orange text-white flex items-center justify-center transition-colors">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
-            <h3 class="text-lg font-bold text-white mb-4">Meu Perfil</h3>
+            <h3 class="text-lg font-bold text-white mb-1">Meu Perfil</h3>
+            <p class="text-xs text-zinc-400 mb-5">Os campos extras são opcionais, mas ajudam a atrair conexões mais alinhadas com você.</p>
 
-            <form onsubmit="saveMyProfile(event)" class="space-y-4">
+            <form onsubmit="saveMyProfile(event)" class="space-y-5">
+                <!-- FOTO PRINCIPAL -->
                 <div class="flex items-center gap-4">
                     <img id="edit-avatar-preview" src="" class="w-16 h-16 rounded-2xl object-cover bg-brand-card border border-brand-border">
                     <div>
@@ -506,59 +508,188 @@
                     <div id="edit-gallery-grid" class="grid grid-cols-5 gap-2"></div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2.5">
-                    <div class="col-span-2">
-                        <label class="block text-xs text-zinc-400 mb-1">Nome</label>
-                        <input type="text" id="edit-name" required class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
+                <!-- DADOS BÁSICOS -->
+                <div class="space-y-3">
+                    <h4 class="text-[11px] uppercase tracking-wider text-brand-orange font-bold">Dados Básicos</h4>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div class="col-span-2">
+                            <label class="block text-xs text-zinc-400 mb-1">Nome</label>
+                            <input type="text" id="edit-name" required class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">Idade</label>
+                            <input type="number" id="edit-age" required min="18" max="99" class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-xs text-zinc-400 mb-1">Idade</label>
-                        <input type="number" id="edit-age" required min="18" max="99" class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
-                    </div>
-                </div>
 
-                <div class="grid grid-cols-3 gap-2.5">
-                    <div>
-                        <label class="block text-xs text-zinc-400 mb-1">Estado</label>
-                        <select id="edit-uf" required onchange="loadCitiesForSelect('edit-uf', 'edit-city')"
-                            class="w-full bg-brand-black border border-brand-border rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
-                            <option value="">UF</option>
-                        </select>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">Estado</label>
+                            <select id="edit-uf" required onchange="loadCitiesForSelect('edit-uf', 'edit-city')"
+                                class="w-full bg-brand-black border border-brand-border rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
+                                <option value="">UF</option>
+                            </select>
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-xs text-zinc-400 mb-1">Cidade</label>
+                            <select id="edit-city" required disabled
+                                class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange disabled:opacity-50">
+                                <option value="">Selecione o estado</option>
+                            </select>
+                        </div>
                     </div>
-                    <div class="col-span-2">
-                        <label class="block text-xs text-zinc-400 mb-1">Cidade</label>
-                        <select id="edit-city" required disabled
-                            class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange disabled:opacity-50">
-                            <option value="">Selecione o estado</option>
-                        </select>
-                    </div>
-                </div>
 
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs text-zinc-400 mb-1">Eu sou</label>
-                        <select id="edit-gender" class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
-                            <option value="M">Homem</option>
-                            <option value="F">Mulher</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs text-zinc-400 mb-1">Interesse em</label>
-                        <div class="flex items-center gap-3 h-[38px] px-2.5 bg-brand-black border border-brand-border rounded-xl">
-                            <label class="flex items-center gap-1.5 text-xs text-zinc-200 cursor-pointer">
-                                <input type="checkbox" id="edit-int-f" class="accent-brand-orange rounded"> Mulheres
-                            </label>
-                            <label class="flex items-center gap-1.5 text-xs text-zinc-200 cursor-pointer">
-                                <input type="checkbox" id="edit-int-m" class="accent-brand-orange rounded"> Homens
-                            </label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">Eu sou</label>
+                            <select id="edit-gender" class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
+                                <option value="M">Homem</option>
+                                <option value="F">Mulher</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">Interesse em</label>
+                            <div class="flex items-center gap-3 h-[38px] px-2.5 bg-brand-black border border-brand-border rounded-xl">
+                                <label class="flex items-center gap-1.5 text-xs text-zinc-200 cursor-pointer">
+                                    <input type="checkbox" id="edit-int-f" class="accent-brand-orange rounded"> Mulheres
+                                </label>
+                                <label class="flex items-center gap-1.5 text-xs text-zinc-200 cursor-pointer">
+                                    <input type="checkbox" id="edit-int-m" class="accent-brand-orange rounded"> Homens
+                                </label>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs text-zinc-400 mb-1">Sobre você</label>
-                    <textarea id="edit-bio" rows="3" placeholder="Conte um pouco sobre você..."
-                        class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange"></textarea>
+                <!-- APARÊNCIA E ESTILO -->
+                <div class="space-y-3 pt-2 border-t border-brand-border">
+                    <h4 class="text-[11px] uppercase tracking-wider text-brand-orange font-bold">Aparência e Estilo</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">Altura</label>
+                            <input type="text" id="edit-height" placeholder="Ex: 1,70 m"
+                                class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">Tipo de corpo</label>
+                            <select id="edit-body-type" class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
+                                <option value="">Prefiro não informar</option>
+                                <option value="Atlético">Atlético</option>
+                                <option value="Magro">Magro</option>
+                                <option value="Médio">Médio</option>
+                                <option value="Curvilíneo">Curvilíneo</option>
+                                <option value="Forte">Forte</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">Estilo pessoal</label>
+                            <select id="edit-personal-style" class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
+                                <option value="">Prefiro não informar</option>
+                                <option value="Clássico">Clássico</option>
+                                <option value="Casual">Casual</option>
+                                <option value="Elegante">Elegante</option>
+                                <option value="Esportivo">Esportivo</option>
+                                <option value="Moderno">Moderno</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ESTILO DE VIDA E HÁBITOS -->
+                <div class="space-y-3 pt-2 border-t border-brand-border">
+                    <h4 class="text-[11px] uppercase tracking-wider text-brand-orange font-bold">Estilo de Vida e Hábitos</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">Profissão / Área de atuação</label>
+                            <input type="text" id="edit-profession" placeholder="Ex: Empresário, Arquitetura..."
+                                class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">Disponibilidade para viagens</label>
+                            <select id="edit-travel" class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
+                                <option value="">Prefiro não informar</option>
+                                <option value="Sim">Sim</option>
+                                <option value="Depende da agenda">Depende da agenda</option>
+                                <option value="Prefiro local">Prefiro local</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">Bebida</label>
+                            <select id="edit-drinking" class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
+                                <option value="">Prefiro não informar</option>
+                                <option value="Não bebo">Não bebo</option>
+                                <option value="Socialmente">Socialmente</option>
+                                <option value="Aprecio bons vinhos/drinks">Aprecio bons vinhos/drinks</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">Cigarro</label>
+                            <select id="edit-smoking" class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
+                                <option value="">Prefiro não informar</option>
+                                <option value="Não fumo">Não fumo</option>
+                                <option value="Socialmente">Socialmente</option>
+                                <option value="Fumo">Fumo</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PERSONALIDADE E DINÂMICA -->
+                <div class="space-y-3 pt-2 border-t border-brand-border">
+                    <h4 class="text-[11px] uppercase tracking-wider text-brand-orange font-bold">Personalidade e Dinâmica</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">Como se comunica</label>
+                            <select id="edit-communication" class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
+                                <option value="">Prefiro não informar</option>
+                                <option value="Mais direta/objetiva">Mais direta/objetiva</option>
+                                <option value="Gosta de conversar antes">Gosta de conversar antes</option>
+                                <option value="Depende da sintonia">Depende da sintonia</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">Nível de discrição</label>
+                            <select id="edit-discretion" class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-orange">
+                                <option value="">Prefiro não informar</option>
+                                <option value="Total discrição">Total discrição</option>
+                                <option value="Moderada">Moderada</option>
+                                <option value="Tranquilo quanto a isso">Tranquilo quanto a isso</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- O QUE BUSCA / INTERESSES (TAGS CLICÁVEIS) -->
+                <div class="space-y-2.5 pt-2 border-t border-brand-border">
+                    <h4 class="text-[11px] uppercase tracking-wider text-brand-orange font-bold">O que busca / Interesses</h4>
+                    <div id="edit-tags-container" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- TEXTO LIVRE COM EXEMPLOS DE INSPIRAÇÃO -->
+                <div class="space-y-3 pt-2 border-t border-brand-border">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1">Sobre você</label>
+                        <textarea id="edit-bio" rows="3" placeholder="Conte um pouco sobre seu estilo, rotina e o que gosta de fazer..."
+                            class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange"></textarea>
+                        <div class="flex flex-wrap gap-1.5 mt-1.5">
+                            <span class="text-[10px] text-zinc-500 self-center mr-1">Inspiração:</span>
+                            <button type="button" onclick="applyBioExample(0)" class="text-[10px] px-2 py-0.5 rounded-full bg-brand-card hover:bg-brand-orange/20 hover:text-brand-orange border border-brand-border text-zinc-400 transition-colors">Leve & elegante</button>
+                            <button type="button" onclick="applyBioExample(1)" class="text-[10px] px-2 py-0.5 rounded-full bg-brand-card hover:bg-brand-orange/20 hover:text-brand-orange border border-brand-border text-zinc-400 transition-colors">Viagens & jantares</button>
+                            <button type="button" onclick="applyBioExample(2)" class="text-[10px] px-2 py-0.5 rounded-full bg-brand-card hover:bg-brand-orange/20 hover:text-brand-orange border border-brand-border text-zinc-400 transition-colors">Direto & discreto</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1">O que espero de um bom acordo</label>
+                        <textarea id="edit-expectations" rows="3" placeholder="Descreva o que valoriza em uma parceria e como gosta de combinar as coisas..."
+                            class="w-full bg-brand-black border border-brand-border rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange"></textarea>
+                        <div class="flex flex-wrap gap-1.5 mt-1.5">
+                            <span class="text-[10px] text-zinc-500 self-center mr-1">Inspiração:</span>
+                            <button type="button" onclick="applyExpExample(0)" class="text-[10px] px-2 py-0.5 rounded-full bg-brand-card hover:bg-brand-orange/20 hover:text-brand-orange border border-brand-border text-zinc-400 transition-colors">Transparência & respeito</button>
+                            <button type="button" onclick="applyExpExample(1)" class="text-[10px] px-2 py-0.5 rounded-full bg-brand-card hover:bg-brand-orange/20 hover:text-brand-orange border border-brand-border text-zinc-400 transition-colors">Companhia & apoio</button>
+                            <button type="button" onclick="applyExpExample(2)" class="text-[10px] px-2 py-0.5 rounded-full bg-brand-card hover:bg-brand-orange/20 hover:text-brand-orange border border-brand-border text-zinc-400 transition-colors">Sem rótulos</button>
+                        </div>
+                    </div>
                 </div>
 
                 <button type="submit" id="btn-save-profile" class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-semibold py-2.5 rounded-xl transition-all">
@@ -627,7 +758,7 @@
         </main>
     </section>
 
-    <!-- ==================== LÓGICA SUPABASE + R2 + WEBP + IBGE + 200 FRASES + FUNDOS ==================== -->
+    <!-- ==================== LÓGICA SUPABASE + R2 + WEBP + IBGE + PERFIL ESTENDIDO ==================== -->
     <script>
         const SUPABASE_URL = 'https://pwwtdggejbgfzlkfqlpk.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_mtDMDXwpma5CUAZ4bDebKg_jo_7MSq9';
@@ -635,6 +766,29 @@
         const MAX_GALLERY_PHOTOS = 10;
 
         const AUTH_BACKGROUNDS = ['bg1.jpeg', 'bg2.jpeg', 'bg3.jpeg', 'bg4.jpeg'];
+
+        const INTEREST_TAGS = [
+            "Jantares e gastronomia",
+            "Viagens",
+            "Eventos e festas",
+            "Boas conversas",
+            "Apoio pontual",
+            "Parceria fixa",
+            "Companhia sem rótulos",
+            "Experiências novas"
+        ];
+
+        const BIO_EXAMPLES = [
+            "Gosto de leveza, conversas inteligentes e bons momentos sem pressa. Valorizo educação, pontualidade e discrição.",
+            "Apaixonada por boa gastronomia, vinhos e viagens de fim de semana. Procuro conexões leves com pessoas interessantes e decididas.",
+            "Pessoa objetiva, bem resolvida e discreta. Acredito que o tempo é o nosso bem mais valioso e merece ser compartilhado com boa companhia."
+        ];
+
+        const EXP_EXAMPLES = [
+            "Busco uma parceria baseada em respeito, palavra dada e transparência desde o início, onde ambos saibam o que esperam.",
+            "Valorizo companhia de qualidade para jantares, viagens ou momentos leves, com generosidade, reciprocidade e apoio mútuo quando fizer sentido.",
+            "Sem jogos nem rótulos engessados: prefiro conversar com clareza, alinhar expectativas e construir algo leve, seguro e discreto."
+        ];
 
         const PLAY_PHRASES = [
             "Sua vez de dar play na vida.",
@@ -951,7 +1105,8 @@
             realtimeChannel: null,
             ibgeStates: [],
             ibgeCitiesCache: {},
-            filterCoords: null
+            filterCoords: null,
+            selectedEditTags: []
         };
 
         // ==================== COMPRESSÃO DE IMAGEM (WEBP) + R2 ====================
@@ -1266,6 +1421,7 @@
                 lat: meta.lat ?? null,
                 lng: meta.lng ?? null,
                 photos: [],
+                looking_for_tags: [],
                 bio: '',
                 gender,
                 interested_in
@@ -1518,6 +1674,7 @@
                 const isFav = state.favorites.includes(p.id);
                 const avatar = p.avatar_url || imgFallback(p.name);
                 const distTag = p._distKm !== null ? ` • ${p._distKm} km` : '';
+                const tags = Array.isArray(p.looking_for_tags) ? p.looking_for_tags.slice(0, 2) : [];
                 return `
                 <div class="bg-brand-surface border border-brand-border rounded-2xl overflow-hidden hover:border-brand-orange/50 transition-all group flex flex-col">
                     <div class="relative h-64 overflow-hidden bg-brand-card cursor-pointer" onclick="openProfileModal('${p.id}')">
@@ -1540,7 +1697,10 @@
                         </div>
                     </div>
                     <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-                        <p class="text-xs text-zinc-400 line-clamp-2 leading-relaxed">${escapeHtml(p.bio || 'Sem descrição ainda.')}</p>
+                        <div class="space-y-2">
+                            <p class="text-xs text-zinc-400 line-clamp-2 leading-relaxed">${escapeHtml(p.bio || 'Sem descrição ainda.')}</p>
+                            ${tags.length ? `<div class="flex flex-wrap gap-1">${tags.map(t => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-brand-black border border-brand-border text-zinc-300">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+                        </div>
                         <button onclick="openProfileModal('${p.id}')" class="w-full py-2 rounded-xl bg-brand-card hover:bg-brand-orange text-zinc-200 hover:text-white border border-brand-border hover:border-brand-orange text-xs font-semibold transition-all">
                             Ver Perfil
                         </button>
@@ -1570,6 +1730,46 @@
             if (!p) return;
             const avatar = p.avatar_url || imgFallback(p.name);
             const gallery = Array.isArray(p.photos) ? p.photos : [];
+            const tags = Array.isArray(p.looking_for_tags) ? p.looking_for_tags : [];
+
+            const details = [
+                { label: 'Altura', val: p.height },
+                { label: 'Corpo', val: p.body_type },
+                { label: 'Estilo', val: p.personal_style },
+                { label: 'Profissão', val: p.profession },
+                { label: 'Viagens', val: p.travel_availability },
+                { label: 'Bebida', val: p.drinking },
+                { label: 'Cigarro', val: p.smoking },
+                { label: 'Comunicação', val: p.communication_style },
+                { label: 'Discrição', val: p.discretion_level }
+            ].filter(d => d.val);
+
+            const detailsHtml = details.length ? `
+                <div>
+                    <h4 class="text-xs uppercase tracking-wider text-zinc-500 font-bold mb-2">Detalhes</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        ${details.map(d => `
+                            <div class="bg-brand-black border border-brand-border rounded-xl px-3 py-2">
+                                <span class="block text-[10px] text-zinc-500">${d.label}</span>
+                                <span class="text-xs font-semibold text-zinc-200">${escapeHtml(d.val)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>` : '';
+
+            const tagsHtml = tags.length ? `
+                <div>
+                    <h4 class="text-xs uppercase tracking-wider text-zinc-500 font-bold mb-2">O que busca</h4>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${tags.map(t => `<span class="text-xs px-2.5 py-1 rounded-full bg-brand-orange/15 border border-brand-orange/40 text-brand-orange font-medium">${escapeHtml(t)}</span>`).join('')}
+                    </div>
+                </div>` : '';
+
+            const expHtml = p.expectations ? `
+                <div>
+                    <h4 class="text-xs uppercase tracking-wider text-zinc-500 font-bold mb-1.5">O que espera de um bom acordo</h4>
+                    <p class="text-sm text-zinc-300 leading-relaxed">${escapeHtml(p.expectations)}</p>
+                </div>` : '';
 
             const galleryHtml = gallery.length ? `
                 <div>
@@ -1600,6 +1800,9 @@
                         <h4 class="text-xs uppercase tracking-wider text-zinc-500 font-bold mb-1.5">Sobre</h4>
                         <p class="text-sm text-zinc-300 leading-relaxed">${escapeHtml(p.bio || 'Este usuário ainda não adicionou uma biografia.')}</p>
                     </div>
+                    ${expHtml}
+                    ${tagsHtml}
+                    ${detailsHtml}
                     ${galleryHtml}
                     <button onclick="startChatWith('${p.id}')" class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand-orange/20">
                         <i data-lucide="message-circle" class="w-4 h-4"></i> Iniciar Conversa
@@ -1615,7 +1818,38 @@
             modal.classList.add('hidden'); modal.classList.remove('flex');
         }
 
-        // ==================== EDITAR MEU PERFIL + GALERIA (10 FOTOS) ====================
+        // ==================== EDITAR MEU PERFIL (VERSÃO ESTENDIDA + GALERIA) ====================
+        function applyBioExample(idx) {
+            document.getElementById('edit-bio').value = BIO_EXAMPLES[idx] || '';
+        }
+
+        function applyExpExample(idx) {
+            document.getElementById('edit-expectations').value = EXP_EXAMPLES[idx] || '';
+        }
+
+        function renderEditTags() {
+            const container = document.getElementById('edit-tags-container');
+            container.innerHTML = INTEREST_TAGS.map(tag => {
+                const active = state.selectedEditTags.includes(tag);
+                return `
+                    <button type="button" onclick="toggleEditTag('${escapeHtml(tag)}')"
+                        class="text-xs px-3 py-1.5 rounded-full border transition-all ${active
+                            ? 'bg-brand-orange/20 border-brand-orange text-brand-orange font-semibold'
+                            : 'bg-brand-black border-brand-border text-zinc-400 hover:text-zinc-200 hover:border-zinc-600'}">
+                        ${escapeHtml(tag)}
+                    </button>`;
+            }).join('');
+        }
+
+        function toggleEditTag(tag) {
+            if (state.selectedEditTags.includes(tag)) {
+                state.selectedEditTags = state.selectedEditTags.filter(t => t !== tag);
+            } else {
+                state.selectedEditTags.push(tag);
+            }
+            renderEditTags();
+        }
+
         function renderEditGallery() {
             const photos = Array.isArray(state.myProfile.photos) ? state.myProfile.photos : [];
             document.getElementById('gallery-count').textContent = photos.length;
@@ -1647,6 +1881,21 @@
             document.getElementById('edit-age').value = p.age || 25;
             document.getElementById('edit-gender').value = p.gender || 'M';
             document.getElementById('edit-bio').value = p.bio || '';
+            document.getElementById('edit-expectations').value = p.expectations || '';
+
+            // Campos estendidos
+            document.getElementById('edit-height').value = p.height || '';
+            document.getElementById('edit-body-type').value = p.body_type || '';
+            document.getElementById('edit-personal-style').value = p.personal_style || '';
+            document.getElementById('edit-profession').value = p.profession || '';
+            document.getElementById('edit-travel').value = p.travel_availability || '';
+            document.getElementById('edit-drinking').value = p.drinking || '';
+            document.getElementById('edit-smoking').value = p.smoking || '';
+            document.getElementById('edit-communication').value = p.communication_style || '';
+            document.getElementById('edit-discretion').value = p.discretion_level || '';
+
+            state.selectedEditTags = Array.isArray(p.looking_for_tags) ? [...p.looking_for_tags] : [];
+            renderEditTags();
 
             const ints = Array.isArray(p.interested_in) ? p.interested_in : [];
             document.getElementById('edit-int-f').checked = ints.includes('F');
@@ -1756,7 +2005,18 @@
                 lng: coords ? coords.lng : null,
                 gender: document.getElementById('edit-gender').value,
                 interested_in,
-                bio: document.getElementById('edit-bio').value.trim()
+                bio: document.getElementById('edit-bio').value.trim(),
+                expectations: document.getElementById('edit-expectations').value.trim() || null,
+                height: document.getElementById('edit-height').value.trim() || null,
+                body_type: document.getElementById('edit-body-type').value || null,
+                personal_style: document.getElementById('edit-personal-style').value || null,
+                profession: document.getElementById('edit-profession').value.trim() || null,
+                travel_availability: document.getElementById('edit-travel').value || null,
+                drinking: document.getElementById('edit-drinking').value || null,
+                smoking: document.getElementById('edit-smoking').value || null,
+                communication_style: document.getElementById('edit-communication').value || null,
+                discretion_level: document.getElementById('edit-discretion').value || null,
+                looking_for_tags: state.selectedEditTags
             };
 
             const { data, error } = await db.from('profiles').update(updates).eq('id', state.myProfile.id).select().single();
@@ -1767,7 +2027,7 @@
             state.myProfile = data;
             updateNavbarUser();
             closeEditProfileModal();
-            renderProfiles();
+            await loadProfiles();
             showToast('Perfil atualizado!', 'success');
         }
 
